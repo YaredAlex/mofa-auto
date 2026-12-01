@@ -37,11 +37,8 @@ COPY . .
 # Create upload directory
 RUN mkdir -p /app/uploads
 
-# Railway dynamically assigns PORT
-ENV PORT=8000
+ENV PORT=5000
 
-# Expose application port
-EXPOSE 8000
+EXPOSE 5000
 
-# Start Flask using Gunicorn
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 120 app:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 2 --threads 4 --timeout 120 app:app"]
