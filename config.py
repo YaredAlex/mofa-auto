@@ -1,8 +1,15 @@
 import os
+from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent
 
 class Config:
-    UPLOAD_FOLDER = 'uploads'
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+
+    UPLOAD_FOLDER = os.environ.get(
+        "UPLOAD_FOLDER",
+        str(BASE_DIR / "uploads")
+    )
     DB_FILE = 'mofa_auth_portal.db'
 
 
