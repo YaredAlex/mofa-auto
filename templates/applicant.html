@@ -1,0 +1,778 @@
+{% extends "base.html" %} {% block title %}MOFA Digital Document Authentication
+- Application{% endblock %} {% block content %}
+<div
+  style="
+    max-width: 960px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  "
+>
+  <h2
+    style="
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-top: 0;
+    "
+  >
+    Document Authentication Application Form (የሰነድ ማረጋገጫ ማመልከቻ ቅጽ)
+  </h2>
+  <p style="font-size: 13px; color: #475569">
+    Complete all sections below to submit official documents for authentication
+    and legalization. Upon approval, a verifiable digital certificate with QR
+    Code, Envelope ID, and Audit Trail will be generated.
+  </p>
+
+  <form method="POST" action="/submit" enctype="multipart/form-data">
+    <h3
+      style="
+        color: var(--secondary);
+        margin-top: 25px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        border-left: 4px solid var(--accent);
+        padding-left: 10px;
+      "
+    >
+      A. Application Details
+    </h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Type of Application:</label
+        >
+        <select
+          name="application_type"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="I am an Individual Applying for Myself">
+            Individual Applying for Myself
+          </option>
+          <option value="Licensed Agency Representative">
+            Licensed Agency Representative
+          </option>
+        </select>
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Nationality Type:</label
+        >
+        <select
+          name="nationality_type"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="Ethiopian">Ethiopian</option>
+          <option value="Other">Foreign National</option>
+        </select>
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Processing Center:</label
+        >
+        <select
+          name="processing_center"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="MESOB Center">MESOB Center</option>
+          <option value="MOFA Consular Affairs Directorate">
+            MOFA Consular Affairs Directorate
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <h3
+      style="
+        color: var(--secondary);
+        margin-top: 25px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        border-left: 4px solid var(--accent);
+        padding-left: 10px;
+      "
+    >
+      B. Applicant Personal &amp; Identity Information (Fayda / Passport)
+    </h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Title:</label
+        >
+        <select
+          name="title"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="Mr.">Mr.</option>
+          <option value="Ms.">Ms.</option>
+          <option value="Mrs.">Mrs.</option>
+          <option value="Dr.">Dr.</option>
+        </select>
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Full Name (English):</label
+        >
+        <input
+          type="text"
+          name="full_name"
+          required
+          placeholder="e.g., ABDULHAMID JEMAL ABADIMA"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >ሙሉ ስም (በአማርኛ):</label
+        >
+        <input
+          type="text"
+          name="full_name_am"
+          placeholder="ለምሳሌ፡ አብዱልሃሚድ ጀማል አባዲማ"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+    </div>
+
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-top: 12px;
+      "
+    >
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Gender:</label
+        >
+        <select
+          name="gender"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="Male">Male / ወንድ</option>
+          <option value="Female">Female / ሴት</option>
+        </select>
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Date of Birth:</label
+        >
+        <input
+          type="date"
+          name="dob"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Place of Birth:</label
+        >
+        <input
+          type="text"
+          name="place_of_birth"
+          placeholder="e.g., JIMMA"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+    </div>
+
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-top: 12px;
+      "
+    >
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Fayda National ID (FAN/FIN):</label
+        >
+        <input
+          type="text"
+          name="fayda_id"
+          placeholder="12-digit Fayda ID"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Telephone Number:</label
+        >
+        <input
+          type="text"
+          name="phone"
+          required
+          placeholder="+251 9..."
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Email Address:</label
+        >
+        <input
+          type="email"
+          name="email"
+          required
+          placeholder="applicant@example.com"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+    </div>
+
+    <div style="margin-top: 12px">
+      <label
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 5px;
+          color: #334155;
+        "
+        >Full Residential Address (Region, City/Sub-city, Woreda/Kebele):</label
+      >
+      <input
+        type="text"
+        name="full_address"
+        placeholder="e.g., Jimma City Administration, Bacho Bore, Oromia"
+        style="
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 14px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+
+    <h3
+      style="
+        color: var(--secondary);
+        margin-top: 25px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        border-left: 4px solid var(--accent);
+        padding-left: 10px;
+      "
+    >
+      C. Passport &amp; Document to Authenticate
+    </h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Passport Number:</label
+        >
+        <input
+          type="text"
+          name="passport_no"
+          placeholder="e.g., EQ1820430"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Passport Issued Date:</label
+        >
+        <input
+          type="date"
+          name="passport_issued_on"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Destination Country:</label
+        >
+        <select
+          name="destination_country"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="United Arab Emirates (UAE)">
+            United Arab Emirates (UAE)
+          </option>
+          <option value="Kingdom of Saudi Arabia (KSA)">
+            Kingdom of Saudi Arabia (KSA)
+          </option>
+          <option value="State of Qatar">State of Qatar</option>
+          <option value="Hashemite Kingdom of Jordan">
+            Hashemite Kingdom of Jordan
+          </option>
+          <option value="Kingdom of Bahrain">Kingdom of Bahrain</option>
+          <option value="Other Country">Other Country</option>
+        </select>
+      </div>
+    </div>
+
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-top: 12px;
+      "
+    >
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Document Type:</label
+        >
+        <select
+          name="doc_type"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        >
+          <option value="Police Clearance Certificate (Good Conduct)">
+            Police Clearance Certificate (ከወንጀል ነፃ)
+          </option>
+          <option value="Foreign Employment Contract">
+            Foreign Employment Contract (የስራ ውል)
+          </option>
+          <option value="Educational / Training Certificate">
+            Educational / Training Certificate
+          </option>
+          <option value="Commercial / Power of Attorney">
+            Commercial / Power of Attorney
+          </option>
+        </select>
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Document Reference Number:</label
+        >
+        <input
+          type="text"
+          name="doc_ref_no"
+          required
+          placeholder="e.g., 23-1D/225G/2026"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Document Issue Date:</label
+        >
+        <input
+          type="date"
+          name="doc_issue_date"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+    </div>
+
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-top: 12px;
+      "
+    >
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >1. Police Clearance Certificate (PDF, JPG, PNG):</label
+        >
+        <input
+          type="file"
+          name="police_clearance"
+          accept=".pdf,.jpg,.jpeg,.png"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >2. Passport Scan (PDF, JPG, PNG):</label
+        >
+        <input
+          type="file"
+          name="passport_scan"
+          accept=".pdf,.jpg,.jpeg,.png"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >3. Applicant Photo (Take Photo or Upload):</label
+        >
+        <input
+          type="file"
+          name="applicant_photo"
+          accept="image/*"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+      <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >4. Applicant Signature:</label
+        >
+        <input
+          type="file"
+          name="applicant_signature"
+          accept="image/*"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div>
+    </div>
+
+    <div
+      style="
+        margin-top: 18px;
+        background: #f8fafc;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        font-size: 13px;
+      "
+    >
+      <input type="checkbox" required style="width: auto; margin-right: 8px" />
+      <strong>Applicant Declaration &amp; E-Signature Consent:</strong> I
+      confirm that all information and documents submitted are completely true
+      and authentic, and I consent to electronic verification under Ethiopian
+      Proclamation No. 1072/2018 &amp; Proclamation No. 1321/2024.
+    </div>
+
+    <div style="margin-top: 20px">
+      <button
+        type="submit"
+        class="btn-primary-hover"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          border: none;
+          border-radius: 5px;
+          font-weight: bold;
+          cursor: pointer;
+          text-decoration: none;
+          text-align: center;
+          background: var(--primary);
+          color: white;
+          width: 100%;
+          font-size: 16px;
+        "
+      >
+        Submit &amp; Sign Digitally (ማመልከቻውን አስገባ)
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %} {% block footer %}
+<div style="text-align: center; font-size: 12px; color: #64748b; padding: 20px">
+  Ministry of Foreign Affairs — Consular Affairs Directorate General | Digital
+  Authentication Prototype
+</div>
+{% endblock %}

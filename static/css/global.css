@@ -1,0 +1,71 @@
+:root {
+  --primary: #0b3d60;
+  --secondary: #1b6ca8;
+  --accent: #d4af37;
+  --bg: #f0f4f8;
+  --text: #1f2933;
+  --success: #155724;
+  --success-bg: #d4edda;
+  --warning: #856404;
+  --warning-bg: #fff3cd;
+  --danger: #721c24;
+  --danger-bg: #f8d7da;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+}
+
+body.certificate-body {
+  font-family: Arial, "Helvetica Neue", "Noto Sans Ethiopic", sans-serif;
+  background: #cbd5e1;
+  margin: 0;
+  padding: 20px;
+  color: #111;
+}
+
+nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.btn-primary-hover:hover {
+  background: #082c46 !important;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body.certificate-body {
+    width: 210mm;
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-bar {
+    display: none !important;
+  }
+
+  .page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+    page-break-after: always;
+  }
+}

@@ -1,0 +1,234 @@
+{% extends "base.html" %} {% block title %}Reviewer Team Desk - Document
+Inspection{% endblock %} {% block content %}
+<div
+  style="
+    max-width: 960px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  "
+>
+  <h2
+    style="
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-top: 0;
+    "
+  >
+    Reviewer Team Desk (የሰነድ መርማሪ ባለሙያዎች ዳሽቦርድ)
+  </h2>
+  <p style="font-size: 13px; color: #475569">
+    Inspect submitted documents, verify Fayda/Passport match, and forward
+    verified files to the Consular Approver.
+  </p>
+  <table
+    style="
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    "
+  >
+    <tr>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Doc ID / Envelope
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Applicant Name
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Passport / Fayda
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Document &amp; Ref No.
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Uploaded File
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Status
+      </th>
+      <th
+        style="
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          text-align: left;
+          background: var(--primary);
+          color: white;
+        "
+      >
+        Reviewer Action
+      </th>
+    </tr>
+    {% for app in apps %}
+    <tr>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        <strong>{{ app['doc_id'] }}</strong><br /><small style="color: #64748b"
+          >{{ app['envelope_id'][:12] }}...</small
+        >
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        {{ app['full_name'] }}<br /><small
+          >{{ app['destination_country'] }}</small
+        >
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        PP: {{ app['passport_no'] }}<br />Fayda: {{ app['fayda_id'] }}
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        {{ app['doc_type'] }}<br /><small>Ref: {{ app['doc_ref_no'] }}</small>
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        <a href="/uploads/{{ app['filename'] }}" target="_blank">View File</a>
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        {% if app['status'] == 'Approved' %}
+        <span
+          style="
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--success-bg);
+            color: var(--success);
+          "
+          >Approved</span
+        >
+        {% elif app['status'] == 'Reviewed & Verified' %}
+        <span
+          style="
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #cce5ff;
+            color: #004085;
+          "
+          >Reviewed</span
+        >
+        {% elif app['status'] == 'Rejected' %}
+        <span
+          style="
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--danger-bg);
+            color: var(--danger);
+          "
+          >Rejected</span
+        >
+        {% else %}
+        <span
+          style="
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--warning-bg);
+            color: var(--warning);
+          "
+          >Pending Review</span
+        >
+        {% endif %}
+      </td>
+      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+        {% if app['status'] == 'Pending Review' %}
+        <form
+          method="POST"
+          action="/review/{{ app['doc_id'] }}"
+          style="display: flex; gap: 5px"
+        >
+          <input
+            type="text"
+            name="reviewer_name"
+            placeholder="Reviewer Name"
+            required
+            style="
+              width: 120px;
+              padding: 5px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+          <button
+            type="submit"
+            style="
+              display: inline-block;
+              padding: 5px 10px;
+              border: none;
+              border-radius: 5px;
+              font-size: 14px;
+              font-weight: bold;
+              cursor: pointer;
+              text-decoration: none;
+              text-align: center;
+              background: var(--secondary);
+              color: white;
+            "
+          >
+            Verify &amp; Forward
+          </button>
+        </form>
+        {% else %}
+        <small>By: {{ app['reviewer_name'] or '-' }}</small>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

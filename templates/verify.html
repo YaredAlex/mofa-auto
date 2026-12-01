@@ -1,0 +1,308 @@
+{% extends "base.html" %} {% block title %}MOFA Document Authenticity
+Verification{% endblock %} {% block content %}
+<div
+  style="
+    max-width: 620px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  "
+>
+  <h2
+    style="
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-top: 0;
+    "
+  >
+    Verify Document Authenticity (የሰነድ ትክክለኛነት ማረጋገጫ)
+  </h2>
+  <p style="font-size: 13px; color: #475569">
+    Embassies, foreign employers, and institutions can verify the authenticity
+    of an issued certificate by entering the <strong>Document ID</strong> and
+    <strong>Password</strong> printed on the certificate.
+  </p>
+  <form method="POST">
+    <div style="margin-bottom: 12px">
+      <label
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 5px;
+          color: #334155;
+        "
+        >Document ID:</label
+      >
+      <input
+        type="text"
+        name="doc_id"
+        value="{{ prefill_id }}"
+        required
+        placeholder="e.g., KFR-4821"
+        style="
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 14px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+    <div style="margin-bottom: 15px">
+      <label
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 5px;
+          color: #334155;
+        "
+        >Verification Password:</label
+      >
+      <input
+        type="text"
+        name="password"
+        required
+        placeholder="Enter 8-character password"
+        style="
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 14px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+    <button
+      type="submit"
+      class="btn-primary-hover"
+      style="
+        display: inline-block;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        background: var(--primary);
+        color: white;
+        width: 100%;
+      "
+    >
+      Verify Authenticity (አረጋግጥ)
+    </button>
+  </form>
+
+  {% if status == 'valid' %}
+  <div
+    style="
+      margin-top: 25px;
+      padding: 20px;
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      border-radius: 6px;
+      color: #155724;
+    "
+  >
+    <h3
+      style="
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 16px;
+        color: #155724;
+        border: none;
+        padding: 0;
+      "
+    >
+      ✅ AUTHENTIC &amp; VALID DOCUMENT
+    </h3>
+    <p style="font-size: 13px">
+      This record matches the official database and has not been altered.
+    </p>
+    <table
+      style="
+        background: white;
+        color: #111;
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 13px;
+      "
+    >
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Envelope ID
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['envelope_id'] }}
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Full Name
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['full_name'] }}
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Passport Number
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['passport_no'] }}
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Fayda ID
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['fayda_id'] }}
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Document Type
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['doc_type'] }} (Ref: {{ record['doc_ref_no'] }})
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Destination
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['destination_country'] }}
+        </td>
+      </tr>
+      <tr>
+        <th
+          style="
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Approved By
+        </th>
+        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
+          {{ record['approver_name'] }} on {{ record['approved_at'] }}
+        </td>
+      </tr>
+    </table>
+    <div style="margin-top: 15px; display: flex; gap: 10px">
+      <a
+        href="/certificate/{{ record['doc_id'] }}"
+        target="_blank"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          border: none;
+          border-radius: 5px;
+          font-size: 14px;
+          font-weight: bold;
+          cursor: pointer;
+          text-decoration: none;
+          text-align: center;
+          background: #1e7e34;
+          color: white;
+        "
+        >View Official Certificate</a
+      >
+      <a
+        href="/uploads/{{ record['filename'] }}"
+        target="_blank"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          border: none;
+          border-radius: 5px;
+          font-size: 14px;
+          font-weight: bold;
+          cursor: pointer;
+          text-decoration: none;
+          text-align: center;
+          background: var(--secondary);
+          color: white;
+        "
+        >Download Attached Source File</a
+      >
+    </div>
+  </div>
+  {% elif status == 'invalid' %}
+  <div
+    style="
+      margin-top: 25px;
+      padding: 18px;
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      border-radius: 6px;
+      color: #721c24;
+    "
+  >
+    <strong>❌ VERIFICATION FAILED:</strong> Invalid Document ID or Password, or
+    the document has not been approved.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

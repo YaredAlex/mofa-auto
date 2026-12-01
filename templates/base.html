@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>
+      {% block title %}MOFA Digital Document Authentication{% endblock %}
+    </title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/global.css') }}"
+    />
+  </head>
+  <body>
+    <div
+      style="
+        background: var(--primary);
+        color: white;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid var(--accent);
+      "
+    >
+      <div style="font-size: 18px; font-weight: bold">
+        የውጭ ጉዳይ ሚኒስቴር | MINISTRY OF FOREIGN AFFAIRS
+        <small
+          style="
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #cbd5e1;
+          "
+          >Digital Document Authentication &amp; Legalization Service (MESOB
+          Portal Model)</small
+        >
+      </div>
+      <nav>
+        <a
+          href="/"
+          style="
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 4px;
+          "
+          >1. Applicant Portal</a
+        >
+        <a
+          href="/reviewer"
+          style="
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 4px;
+          "
+          >2. Reviewer Desk</a
+        >
+        <a
+          href="/approver"
+          style="
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 4px;
+          "
+          >3. Consular Approver</a
+        >
+        <a
+          href="/verify"
+          style="
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 4px;
+          "
+          >4. Public Verification</a
+        >
+      </nav>
+    </div>
+
+    {% block content %}{% endblock %} {% block footer %}{% endblock %}
+  </body>
+</html>
