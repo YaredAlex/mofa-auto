@@ -210,7 +210,7 @@ def certificate(doc_id):
     if not record or record['status'] != 'Approved':
         return "Document not found or not yet approved.", 404
 
-    verify_url = request.host_url.rstrip('/') + f"/verify?id={doc_id}"
+    verify_url = request.host_url.rstrip('/') + f"/verify?id={doc_id}&key={record['file_sha256']}"
     qr_code = create_qr_base64(verify_url)
     upload_folder = current_app.config['UPLOAD_FOLDER']
 
@@ -242,6 +242,7 @@ def certificate(doc_id):
 @main_bp.route('/verify', methods=['GET', 'POST'])
 def verify():
     prefill_id = request.args.get('id', '')
+    file_sha256 = request.args.get("key","")
     status = None
     record = None
     if request.method == 'POST':
@@ -253,4 +254,17 @@ def verify():
             record = app_data
         else:
             status = 'invalid'
+    elif request.method=="GET":
+        app_data = get_application_by_doc_id(prefill_id)
+        print("app_data ")
+        print(app_data)
+        if app_data and app_data['file_sha256'] == file_sha256:
+            status = 'valid'
+            record = app_data
+        else:
+            status = 'invalid'
+        # print(app_data['file_sha256'])
+        # print(file_sha256)
+
+    
     return render_template('verify.html', prefill_id=prefill_id, status=status, record=record)

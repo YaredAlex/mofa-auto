@@ -26,7 +26,12 @@
     Code, Envelope ID, and Audit Trail will be generated.
   </p>
 
-  <form method="POST" action="/submit" enctype="multipart/form-data">
+  <form
+    id="authForm"
+    method="POST"
+    action="/submit"
+    enctype="multipart/form-data"
+  >
     <h3
       style="
         color: var(--secondary);
@@ -748,6 +753,7 @@
 
     <div style="margin-top: 20px">
       <button
+        id="submitBtn"
         type="submit"
         class="btn-primary-hover"
         style="
@@ -770,9 +776,102 @@
     </div>
   </form>
 </div>
+<style>
+  @keyframes mofa-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid #e2e8f0;
+    border-top-color: var(--primary, #1e3a8a);
+    border-radius: 50%;
+    animation: mofa-spin 0.9s linear infinite;
+    margin: 0 auto 16px auto;
+  }
+</style>
+
+<div
+  id="loadingDialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="loadingTitle"
+  style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(2px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  "
+>
+  <div
+    style="
+      background: white;
+      padding: 32px 28px;
+      border-radius: 10px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+    "
+  >
+    <div class="loading-spinner"></div>
+    <h3
+      id="loadingTitle"
+      style="margin: 0 0 8px 0; color: var(--primary, #1e3a8a); font-size: 18px"
+    >
+      Uploading Documents...
+    </h3>
+    <p style="margin: 0 0 6px 0; font-size: 14px; color: #334155">
+      Please wait while your application and files are being uploaded and
+      signed.
+    </p>
+    <p style="margin: 0; font-size: 13px; color: #64748b">
+      ሰነዶችዎ እየተጫኑ ነው፣ እባክዎ ይጠብቁ... (Do not close or refresh this page.)
+    </p>
+  </div>
+</div>
+
+<script>
+  const authForm = document.getElementById("authForm");
+  const loadingDialog = document.getElementById("loadingDialog");
+  const submitBtn = document.getElementById("submitBtn");
+
+  authForm.addEventListener("submit", function () {
+    // Show the loading dialog
+    loadingDialog.style.display = "flex";
+
+    // Prevent double submission
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = "0.7";
+    submitBtn.style.cursor = "not-allowed";
+    submitBtn.textContent = "Uploading... (እየተጫነ ነው...)";
+  });
+
+  // Reset dialog if the user navigates back using the browser Back button
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      loadingDialog.style.display = "none";
+      submitBtn.disabled = false;
+      submitBtn.style.opacity = "1";
+      submitBtn.style.cursor = "pointer";
+      submitBtn.textContent = "Submit & Sign Digitally (ማመልከቻውን አስገባ)";
+    }
+  });
+</script>
 {% endblock %} {% block footer %}
 <div style="text-align: center; font-size: 12px; color: #64748b; padding: 20px">
   Ministry of Foreign Affairs — Consular Affairs Directorate General | Digital
   Authentication Prototype
 </div>
+
 {% endblock %}

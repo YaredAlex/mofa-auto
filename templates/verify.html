@@ -1,308 +1,496 @@
-{% extends "base.html" %} {% block title %}MOFA Document Authenticity
-Verification{% endblock %} {% block content %}
-<div
-  style="
-    max-width: 620px;
-    margin: 30px auto;
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  "
->
-  <h2
-    style="
-      color: var(--primary);
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-top: 0;
-    "
-  >
-    Verify Document Authenticity (የሰነድ ትክክለኛነት ማረጋገጫ)
-  </h2>
-  <p style="font-size: 13px; color: #475569">
-    Embassies, foreign employers, and institutions can verify the authenticity
-    of an issued certificate by entering the <strong>Document ID</strong> and
-    <strong>Password</strong> printed on the certificate.
-  </p>
-  <form method="POST">
-    <div style="margin-bottom: 12px">
-      <label
-        style="
-          display: block;
-          font-size: 13px;
-          font-weight: 600;
-          margin-bottom: 5px;
-          color: #334155;
-        "
-        >Document ID:</label
-      >
-      <input
-        type="text"
-        name="doc_id"
-        value="{{ prefill_id }}"
-        required
-        placeholder="e.g., KFR-4821"
-        style="
-          width: 100%;
-          padding: 10px;
-          border: 1px solid #cbd5e1;
-          border-radius: 5px;
-          font-size: 14px;
-          box-sizing: border-box;
-        "
-      />
-    </div>
-    <div style="margin-bottom: 15px">
-      <label
-        style="
-          display: block;
-          font-size: 13px;
-          font-weight: 600;
-          margin-bottom: 5px;
-          color: #334155;
-        "
-        >Verification Password:</label
-      >
-      <input
-        type="text"
-        name="password"
-        required
-        placeholder="Enter 8-character password"
-        style="
-          width: 100%;
-          padding: 10px;
-          border: 1px solid #cbd5e1;
-          border-radius: 5px;
-          font-size: 14px;
-          box-sizing: border-box;
-        "
-      />
-    </div>
-    <button
-      type="submit"
-      class="btn-primary-hover"
-      style="
-        display: inline-block;
-        padding: 10px 18px;
-        border: none;
-        border-radius: 5px;
-        font-size: 14px;
-        font-weight: bold;
-        cursor: pointer;
-        text-decoration: none;
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MOFA Document Authenticity Verification</title>
+
+    <style>
+      :root {
+        --primary: #1e3a8a;
+        --secondary: #0f172a;
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0 16px 40px;
+        background: #f3f3f4;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text);
+      }
+
+      /* MOFA Banner */
+      .banner-container {
+        width: 100%;
+        max-width: 472px;
+        margin: 0 auto 46px;
+      }
+
+      .banner-container img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+      }
+
+      /* Main verification card */
+      .verification-card {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 25px 23px 26px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 13px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Verified heading */
+      .main-heading {
+        margin: 0 0 17px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #171717;
+        font-size: 22px;
+        line-height: 1.4;
+        font-weight: 750;
         text-align: center;
+      }
+
+      .description {
+        margin: 0 0 27px;
+        color: black;
+        font-size: 14px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      /* Application details */
+      .details-grid {
+        display: grid;
+        grid-template-columns: 145px minmax(0, 1fr);
+        gap: 11px 9px;
+        margin: 0 3px 28px;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .detail-label {
+        color: #475569;
+        font-weight: 500;
+      }
+
+      .detail-value {
+        color: #1e293b;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+
+      .detail-value.applicant {
+        text-transform: uppercase;
+      }
+
+      /* Verification status */
+      .status-section {
+        margin: 0 0 27px;
+      }
+
+      .section-heading {
+        margin: 0 0 19px;
+        color: #292929;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .status-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .status-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #526b9f;
+        font-size: 13px;
+        font-weight: 500;
+        background-color: rgba(36, 72, 198, 0.12);
+        border-radius: 20px;
+        padding: 12px 8px;
+      }
+
+      .check-icon {
+        width: 16px;
+        height: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1.5px solid #526b9f;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      /* View document link */
+      .document-action {
+        margin: 35px 0 65px;
+        text-align: center;
+      }
+
+      .document-action a {
+        color: #526b9f;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .document-action a:hover {
+        text-decoration: underline;
+      }
+
+      /* Verified documents */
+      .verified-documents {
+        margin-top: 0;
+      }
+
+      .verified-documents .section-heading {
+        margin-bottom: 15px;
+      }
+
+      .document-list {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .document-header {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 63px;
+        padding: 15px 19px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #1e293b;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .document-icon {
+        color: #526b9f;
+        font-size: 15px;
+      }
+
+      .document-page {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        width: fit-content;
+        margin: 39px 18px 16px;
+        padding: 9px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 11px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      .document-page a {
+        color: #526b9f;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .document-page a:hover {
+        text-decoration: underline;
+      }
+
+      /* Verify another document */
+      .another-document {
+        margin-top: 24px;
+        text-align: right;
+      }
+
+      .another-document a {
+        color: #64748b;
+        font-size: 12px;
+        text-decoration: underline;
+      }
+
+      /* Verification form */
+      .form-container {
+        max-width: 400px;
+        margin: 0 auto;
+      }
+
+      .form-container h2 {
+        margin: 0 0 10px;
+        color: var(--primary);
+        font-size: 21px;
+        text-align: center;
+      }
+
+      .form-description {
+        margin-bottom: 24px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .form-group {
+        margin-bottom: 17px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .form-group input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1);
+      }
+
+      .verify-button {
+        width: 100%;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 6px;
         background: var(--primary);
         color: white;
-        width: 100%;
-      "
-    >
-      Verify Authenticity (አረጋግጥ)
-    </button>
-  </form>
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
 
-  {% if status == 'valid' %}
-  <div
-    style="
-      margin-top: 25px;
-      padding: 20px;
-      background: #d4edda;
-      border: 1px solid #c3e6cb;
-      border-radius: 6px;
-      color: #155724;
-    "
-  >
-    <h3
-      style="
-        margin-top: 0;
-        margin-bottom: 10px;
-        font-size: 16px;
-        color: #155724;
-        border: none;
-        padding: 0;
-      "
-    >
-      ✅ AUTHENTIC &amp; VALID DOCUMENT
-    </h3>
-    <p style="font-size: 13px">
-      This record matches the official database and has not been altered.
-    </p>
-    <table
-      style="
-        background: white;
-        color: #111;
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 15px;
+      .verify-button:hover {
+        opacity: 0.9;
+      }
+
+      .error-message {
+        margin-top: 20px;
+        padding: 14px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        color: #991b1b;
         font-size: 13px;
-      "
-    >
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Envelope ID
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['envelope_id'] }}
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Full Name
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['full_name'] }}
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Passport Number
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['passport_no'] }}
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Fayda ID
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['fayda_id'] }}
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Document Type
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['doc_type'] }} (Ref: {{ record['doc_ref_no'] }})
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Destination
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['destination_country'] }}
-        </td>
-      </tr>
-      <tr>
-        <th
-          style="
-            padding: 8px;
-            border: 1px solid #ccc;
-            text-align: left;
-            background: var(--primary);
-            color: white;
-          "
-        >
-          Approved By
-        </th>
-        <td style="padding: 8px; border: 1px solid #ccc; text-align: left">
-          {{ record['approver_name'] }} on {{ record['approved_at'] }}
-        </td>
-      </tr>
-    </table>
-    <div style="margin-top: 15px; display: flex; gap: 10px">
-      <a
-        href="/certificate/{{ record['doc_id'] }}"
-        target="_blank"
-        style="
-          display: inline-block;
-          padding: 10px 18px;
-          border: none;
-          border-radius: 5px;
-          font-size: 14px;
-          font-weight: bold;
-          cursor: pointer;
-          text-decoration: none;
-          text-align: center;
-          background: #1e7e34;
-          color: white;
-        "
-        >View Official Certificate</a
-      >
-      <a
-        href="/uploads/{{ record['filename'] }}"
-        target="_blank"
-        style="
-          display: inline-block;
-          padding: 10px 18px;
-          border: none;
-          border-radius: 5px;
-          font-size: 14px;
-          font-weight: bold;
-          cursor: pointer;
-          text-decoration: none;
-          text-align: center;
-          background: var(--secondary);
-          color: white;
-        "
-        >Download Attached Source File</a
-      >
+        line-height: 1.5;
+      }
+
+      /* Responsive design */
+      @media (max-width: 480px) {
+        body {
+          padding: 0 12px 30px;
+        }
+
+        .banner-container {
+          margin-bottom: 30px;
+        }
+
+        .verification-card {
+          padding: 22px 17px;
+        }
+
+        .main-heading {
+          font-size: 20px;
+        }
+
+        .details-grid {
+          grid-template-columns: 125px minmax(0, 1fr);
+          gap: 12px 7px;
+          font-size: 12px;
+        }
+
+        .document-action {
+          margin-bottom: 55px;
+        }
+      }
+    </style>
+  </head>
+
+  <body style="background-color: #f3f3f4">
+    <!-- MOFA Banner -->
+    <div class="banner-container">
+      <img
+        src="{{ url_for('static', filename='assets/mofa_banner.png') }}"
+        alt="Ministry of Foreign Affairs"
+      />
     </div>
-  </div>
-  {% elif status == 'invalid' %}
-  <div
-    style="
-      margin-top: 25px;
-      padding: 18px;
-      background: #f8d7da;
-      border: 1px solid #f5c6cb;
-      border-radius: 6px;
-      color: #721c24;
-    "
-  >
-    <strong>❌ VERIFICATION FAILED:</strong> Invalid Document ID or Password, or
-    the document has not been approved.
-  </div>
-  {% endif %}
-</div>
-{% endblock %}
+
+    <!-- Main Verification Card -->
+    <div class="verification-card">
+      {% if status != 'valid' %}
+
+      <!-- Verification Form -->
+      <div class="form-container">
+        <h2>Verify Document Authenticity (የሰነድ ትክክለኛነት ማረጋገጫ)</h2>
+
+        <p class="form-description">
+          Enter the <strong>Document ID</strong> and
+          <strong>Verification Password</strong> printed on the certificate to
+          view the validated record.
+        </p>
+
+        <form method="POST">
+          <div class="form-group">
+            <label for="doc_id">Document ID:</label>
+            <input
+              type="text"
+              id="doc_id"
+              name="doc_id"
+              value="{{ prefill_id }}"
+              required
+              placeholder="e.g., KFR-4821"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Verification Password:</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Enter verification password"
+            />
+          </div>
+
+          <button type="submit" class="verify-button">
+            Verify Authenticity (አረጋግጥ)
+          </button>
+        </form>
+
+        {% if status == 'invalid' %}
+        <div class="error-message">
+          <strong>❌ VERIFICATION FAILED:</strong>
+          Invalid Document ID or Password, or the document has not been
+          approved.
+        </div>
+        {% endif %}
+      </div>
+
+      {% else %}
+
+      <!-- Successful Verification Result -->
+
+      <h2 class="main-heading">
+        Here are the Verified and Authenticated Documents
+      </h2>
+
+      <p class="description">
+        The submitted document has been validated and verified. Below are the
+        verified details:
+      </p>
+
+      <!-- Application Details -->
+      <div class="details-grid">
+        <div class="detail-label">Form name:</div>
+        <div class="detail-value">Document Authentication Application</div>
+
+        <div class="detail-label">Applicant name:</div>
+        <div class="detail-value applicant">{{ record['full_name'] }}</div>
+
+        <div class="detail-label">Application Reference:</div>
+        <div class="detail-value">{{ record['doc_id'] }}</div>
+
+        <div class="detail-label">Submitted Date:</div>
+        <div class="detail-value">
+          {{ record['submitted_at'] if record['submitted_at'] else
+          record['approved_at'] }}
+        </div>
+
+        <div class="detail-label">Approved Date:</div>
+        <div class="detail-value">{{ record['approved_at'] }}</div>
+      </div>
+
+      <!-- Verification Status -->
+      <div class="status-section">
+        <h3 class="section-heading">Verification Status</h3>
+
+        <div class="status-list">
+          <div class="status-item">
+            <span class="check-icon">✓</span>
+            <span>Document validated</span>
+          </div>
+
+          <div class="status-item">
+            <span class="check-icon">✓</span>
+            <span>Signatures Verified</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Document -->
+      <div class="document-action">
+        <a
+          href="/certificate/{{ record['doc_id'] }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View Document &rarr;
+        </a>
+      </div>
+
+      <!-- Verified Documents -->
+      <div class="verified-documents">
+        <h3 class="section-heading">Verified Documents</h3>
+
+        <div class="document-list">
+          <div class="document-header">
+            <span class="document-icon">♧</span>
+            <span> {{ record['doc_type'] }} (1 Docs) </span>
+          </div>
+
+          <div class="document-page">
+            <span>Page 1</span>
+
+            <!-- <a
+              href="/uploads/{{ record['filename'] }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View
+            </a> -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Verify Another Document -->
+      <div class="another-document">
+        <a href="{{ request.path }}"> Verify another document </a>
+      </div>
+
+      {% endif %}
+    </div>
+  </body>
+</html>
