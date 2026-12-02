@@ -95,6 +95,12 @@ def get_application_by_doc_id(doc_id):
     conn.close()
     return record
 
+def get_application_by_file_sha(file_sha256):
+    conn = get_db()
+    record = conn.execute("SELECT * FROM applications WHERE file_sha256 = ?", (file_sha256,)).fetchone()
+    conn.close()
+    return record
+
 
 def update_application_review(doc_id, reviewer_name, reviewed_at):
     conn = get_db()

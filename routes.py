@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime
 from flask import Blueprint, current_app, request, render_template, redirect, url_for, send_from_directory, abort
 from database import (
+    get_application_by_file_sha,
     insert_application,
     get_all_applications,
     get_application_by_doc_id,
@@ -210,8 +211,9 @@ def certificate(doc_id):
     if not record or record['status'] != 'Approved':
         return "Document not found or not yet approved.", 404
 
-    verify_url = request.host_url.rstrip('/') + f"/verify?id={doc_id}&key={record['file_sha256']}"
-    qr_code = create_qr_base64(verify_url)
+    qr_url = request.host_url.rstrip('/') + f"/verify?id={doc_id}&key={record['file_sha256']}"
+    qr_code = create_qr_base64(qr_url)
+    verify_url = request.host_url.rstrip('/') + f"/info/pdf/form/{record['file_sha256']}"
     upload_folder = current_app.config['UPLOAD_FOLDER']
 
     police_clearance_file = file_to_image_data_uri(
@@ -239,32 +241,36 @@ def certificate(doc_id):
     )
 
 
-@main_bp.route('/verify', methods=['GET', 'POST'])
+@main_bp.route('/verify', methods=['GET'])
 def verify():
     prefill_id = request.args.get('id', '')
     file_sha256 = request.args.get("key","")
     status = None
     record = None
-    if request.method == 'POST':
-        doc_id = request.form.get('doc_id', '').strip().upper()
-        password = request.form.get('password', '').strip()
-        app_data = get_application_by_doc_id(doc_id)
-        if app_data and app_data['password'] == password and app_data['status'] == 'Approved':
-            status = 'valid'
-            record = app_data
-        else:
-            status = 'invalid'
-    elif request.method=="GET":
-        app_data = get_application_by_doc_id(prefill_id)
-        print("app_data ")
-        print(app_data)
-        if app_data and app_data['file_sha256'] == file_sha256:
-            status = 'valid'
-            record = app_data
-        else:
-            status = 'invalid'
-        # print(app_data['file_sha256'])
-        # print(file_sha256)
-
     
+    app_data = get_application_by_doc_id(prefill_id)
+    print("app_data ")
+    print(app_data)
+    if app_data and app_data['file_sha256'] == file_sha256:
+        status = 'valid'
+        record = app_data
+    else:
+        status = 'invalid'
+
     return render_template('verify.html', prefill_id=prefill_id, status=status, record=record)
+
+
+@main_bp.route('/info/pdf/form/<file_sha256>', methods=['GET', 'POST'])
+def info_pdf(file_sha256):
+    status = None
+    record = None
+    if request.method == 'POST':
+        password = request.form.get('password', '').strip()
+        app_data = get_application_by_file_sha(file_sha256)
+        print(app_data)
+        if app_data and app_data['password'] == password and app_data['status'] == 'Approved':
+            return redirect(f"/certificate/{app_data['doc_id']}")
+        else:
+            status = 'invalid'
+
+    return render_template('pdf_form.html', status=status, record=record)

@@ -22,9 +22,8 @@ body {
 
 body.certificate-body {
   font-family: Arial, "Helvetica Neue", "Noto Sans Ethiopic", sans-serif;
-  background: #cbd5e1;
+  background: white;
   margin: 0;
-  padding: 20px;
   color: #111;
 }
 
