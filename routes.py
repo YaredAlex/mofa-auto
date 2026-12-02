@@ -20,13 +20,15 @@ from utils import (
 )
 from PIL import Image, ImageOps
 from werkzeug.utils import secure_filename
-
+from dotenv import load_dotenv
 
 
 try:
     from pypdf import PdfReader, PdfWriter
 except ImportError:
     PdfReader = None
+
+load_dotenv(override=False)
 
 IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'}
 main_bp = Blueprint('main', __name__)
