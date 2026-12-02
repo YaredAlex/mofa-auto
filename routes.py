@@ -177,7 +177,22 @@ def submit():
 
 @main_bp.route('/reviewer')
 def reviewer_desk():
-    apps = get_all_applications()
+    provided_key = request.args.get('key', '')
+    expected_key = os.environ.get('KEY', '')
+
+    if not expected_key or not str(provided_key)==str(expected_key):
+        return "Unauthorized: Invalid or missing access key.", 403
+    
+    raw_apps = get_all_applications()
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    apps = []
+    for row in raw_apps:
+        app = dict(row)
+        app['police_clearance_file'] = file_to_image_data_uri(
+            app.get('police_clearance_filename'), upload_folder, convert_pdf=True
+        )
+        apps.append(app)
+
     return render_template('reviewer.html', apps=apps)
 
 
@@ -191,6 +206,12 @@ def review_doc(doc_id):
 
 @main_bp.route('/approver')
 def approver_desk():
+    provided_key = request.args.get('key', '')
+    expected_key = os.environ.get('KEY', '')
+
+    if not expected_key or not str(provided_key)==str(expected_key):
+        return "Unauthorized: Invalid or missing access key.", 403
+
     apps = get_all_applications()
     return render_template('approver.html', apps=apps)
 
@@ -249,8 +270,6 @@ def verify():
     record = None
     
     app_data = get_application_by_doc_id(prefill_id)
-    print("app_data ")
-    print(app_data)
     if app_data and app_data['file_sha256'] == file_sha256:
         status = 'valid'
         record = app_data

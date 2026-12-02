@@ -237,4 +237,20 @@ endblock %} {% block content %}
     {% endfor %}
   </table>
 </div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("key");
+    if (!key) return;
+
+    ["a_reviwer", "a_approver"].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link && link.getAttribute("href")) {
+        const url = new URL(link.getAttribute("href"), window.location.origin);
+        url.searchParams.set("key", key);
+        link.href = url.pathname + url.search + url.hash;
+      }
+    });
+  });
+</script>
 {% endblock %}
