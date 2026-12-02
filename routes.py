@@ -179,7 +179,8 @@ def submit():
 def reviewer_desk():
     provided_key = request.args.get('key', '')
     expected_key = os.environ.get('KEY', '')
-
+    print("key ",provided_key)
+    print("e-key ",expected_key)
     if not expected_key or not str(provided_key)==str(expected_key):
         return "Unauthorized: Invalid or missing access key.", 403
     
