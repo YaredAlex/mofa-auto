@@ -1,12 +1,13 @@
 import os
 import uuid
 from datetime import datetime
-from flask import Blueprint, current_app, request, render_template, redirect, url_for, send_from_directory, abort
+from flask import Blueprint, current_app, request, render_template, redirect, url_for, jsonify, abort, send_from_directory, abort
 from database import (
-    get_application_by_file_sha,
+    get_active_user_by_name,
+    get_police_clearance,
     insert_application,
     get_all_applications,
-    get_application_by_doc_id,
+    get_application_by_envelope_id,
     update_application_review,
     update_application_approval,
 )
@@ -21,7 +22,7 @@ from utils import (
 from PIL import Image, ImageOps
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
-
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 try:
     from pypdf import PdfReader, PdfWriter
@@ -89,9 +90,83 @@ def save_compressed_file(file, upload_folder, field, max_dim=2200, jpeg_quality=
     file.save(filepath)
     return safe_filename, filepath
 
+
 @main_bp.route('/')
 def index():
-    return render_template('applicant.html')
+    return render_template('main.html')
+
+@main_bp.route('/application')
+def application():
+    return render_template('application.html')
+
+@main_bp.route('/application/login')
+def application_login():
+    return render_template('application_login.html')
+
+def _get_serializer():
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+
+@main_bp.route("/user/create", methods=["GET"])
+def user_create():
+    return render_template("create_user.html")
+
+
+@main_bp.route("/auth/login", methods=["POST"])
+def auth_login():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+
+    if not username or not password:
+        return jsonify({"error": "Username and password are required."}), 400
+
+    user = get_active_user_by_name(username)
+    if not user or not user["password"]==password:
+        return jsonify({"error": "Invalid username or password."}), 401
+
+    serializer = _get_serializer()
+    token = serializer.dumps(
+        {"user": user["name"], "role": user["role"]},
+        salt="applicant-auth",
+    )
+
+    return jsonify({
+        "applicant-user": user["name"],
+        "applicant-key": token,
+    }), 200
+
+
+@main_bp.route("/auth/check", methods=["POST"])
+def auth_check():
+    data = request.get_json(silent=True) or {}
+    applicant_user = (data.get("applicant-user") or "").strip()
+    applicant_key = data.get("applicant-key") or ""
+
+    if not applicant_user or not applicant_key:
+        return jsonify({"valid": False, "error": "Missing credentials."}), 401
+
+    serializer = _get_serializer()
+    try:
+        # Token expires after 8 hours (28800 seconds)
+        payload = serializer.loads(
+            applicant_key,
+            salt="applicant-auth",
+            max_age=28800,
+        )
+    except SignatureExpired:
+        return jsonify({"valid": False, "error": "Session expired."}), 401
+    except BadSignature:
+        return jsonify({"valid": False, "error": "Invalid session key."}), 401
+
+    if payload.get("user") != applicant_user:
+        return jsonify({"valid": False, "error": "User mismatch."}), 401
+
+    # Confirm the user is still active in the database
+    user = get_active_user_by_name(applicant_user)
+    if not user:
+        return jsonify({"valid": False, "error": "Account inactive."}), 401
+
+    return jsonify({"valid": True, "user": user["name"], "role": user["role"]}), 200
 
 
 @main_bp.route('/uploads/<path:filename>')
@@ -179,65 +254,60 @@ def submit():
 
 @main_bp.route('/reviewer')
 def reviewer_desk():
-    provided_key = request.args.get('key', '')
-    expected_key = os.environ.get('KEY', '')
-    print("key ",provided_key)
-    print("e-key ",expected_key)
-    if not expected_key or not str(provided_key)==str(expected_key):
-        return "Unauthorized: Invalid or missing access key.", 403
     
     raw_apps = get_all_applications()
     upload_folder = current_app.config['UPLOAD_FOLDER']
     apps = []
     for row in raw_apps:
         app = dict(row)
-        app['police_clearance_file'] = file_to_image_data_uri(
-            app.get('police_clearance_filename'), upload_folder, convert_pdf=True
-        )
+        if app.get('police_clearance_filename')!=None:
+            app['has_file'] = True
+        else:
+            app['has_file'] = False
+        # app['police_clearance_file'] = file_to_image_data_uri(
+        #     app.get('police_clearance_filename'), upload_folder, convert_pdf=True
+        # )
         apps.append(app)
 
     return render_template('reviewer.html', apps=apps)
 
 
-@main_bp.route('/review/<doc_id>', methods=['POST'])
-def review_doc(doc_id):
+@main_bp.route('/review/<envelope_id>', methods=['POST'])
+def review_doc(envelope_id):
     reviewer_name = request.form.get('reviewer_name', 'Reviewer Officer')
     now_utc = datetime.utcnow().strftime("%d %b %Y %H:%M:%S UTC")
-    update_application_review(doc_id, reviewer_name, now_utc)
+    update_application_review(envelope_id, reviewer_name, now_utc)
     return redirect(url_for('main.reviewer_desk'))
 
 
 @main_bp.route('/approver')
 def approver_desk():
-    provided_key = request.args.get('key', '')
-    expected_key = os.environ.get('KEY', '')
-
-    if not expected_key or not str(provided_key)==str(expected_key):
-        return "Unauthorized: Invalid or missing access key.", 403
 
     apps = get_all_applications()
     return render_template('approver.html', apps=apps)
 
 
-@main_bp.route('/approve/<doc_id>', methods=['POST'])
-def approve_doc(doc_id):
+@main_bp.route('/approve/<envelope_id>', methods=['POST'])
+def approve_doc(envelope_id):
     approver_name = request.form.get('approver_name', 'Consular Approver')
     now_utc = datetime.utcnow().strftime("%d %b %Y %H:%M:%S UTC")
     approver_ip = request.remote_addr or '127.0.0.1'
     approver_device = request.headers.get('User-Agent', 'Windows/Chrome')[:60]
-    update_application_approval(doc_id, approver_name, now_utc, approver_ip, approver_device)
+    print("before approval")
+    update_application_approval(envelope_id, approver_name, now_utc, approver_ip, approver_device)
+    print("after approval")
     return redirect(url_for('main.approver_desk'))
 
 
-@main_bp.route('/certificate/<doc_id>')
-def certificate(doc_id):
-    record = get_application_by_doc_id(doc_id)
+@main_bp.route('/public/view-pdf/<envelope_id>')
+def certificate(envelope_id):
+    record = get_application_by_envelope_id(envelope_id)
     if not record or record['status'] != 'Approved':
         return "Document not found or not yet approved.", 404
 
-    qr_url = request.host_url.rstrip('/') + f"/verify?id={doc_id}&key={record['file_sha256']}"
+    qr_url = request.host_url.rstrip('/') + f"/public/application-verify?key={record['file_sha256']}&id={envelope_id}"
     qr_code = create_qr_base64(qr_url)
-    verify_url = request.host_url.rstrip('/') + f"/info/pdf/form/{record['file_sha256']}"
+    verify_url = request.host_url.rstrip('/') + f"/info/pdf/form/{record['envelope_id']}"
     upload_folder = current_app.config['UPLOAD_FOLDER']
 
     police_clearance_file = file_to_image_data_uri(
@@ -265,34 +335,53 @@ def certificate(doc_id):
     )
 
 
-@main_bp.route('/verify', methods=['GET'])
+@main_bp.route('/public/application-verify', methods=['GET'])
 def verify():
-    prefill_id = request.args.get('id', '')
+    envelope_id = request.args.get('id', '')
     file_sha256 = request.args.get("key","")
     status = None
     record = None
     
-    app_data = get_application_by_doc_id(prefill_id)
+    app_data = get_application_by_envelope_id(envelope_id)
     if app_data and app_data['file_sha256'] == file_sha256:
         status = 'valid'
         record = app_data
     else:
         status = 'invalid'
 
-    return render_template('verify.html', prefill_id=prefill_id, status=status, record=record)
+    return render_template('verify.html', prefill_id=app_data["doc_id"], status=status, record=record)
 
 
-@main_bp.route('/info/pdf/form/<file_sha256>', methods=['GET', 'POST'])
-def info_pdf(file_sha256):
+@main_bp.route('/info/pdf/form/<envelope_id>', methods=['GET', 'POST'])
+def info_pdf(envelope_id):
     status = None
     record = None
     if request.method == 'POST':
         password = request.form.get('password', '').strip()
-        app_data = get_application_by_file_sha(file_sha256)
+        app_data = get_application_by_envelope_id(envelope_id)
         print(app_data)
         if app_data and app_data['password'] == password and app_data['status'] == 'Approved':
-            return redirect(f"/certificate/{app_data['doc_id']}")
+            return redirect(f"/public/view-pdf/{app_data['envelope_id']}")
         else:
             status = 'invalid'
 
     return render_template('pdf_form.html', status=status, record=record)
+
+@main_bp.route("/api/file/<envelope_id>")
+def get_application_file(envelope_id):
+    # Query only the file fields for this single doc_id
+    app_row = get_police_clearance(envelope_id)
+
+    if not app_row:
+        abort(404)
+
+    raw_file = app_row["police_clearance_filename"]
+    if not raw_file:
+        return jsonify({"error": "No file found"}), 404
+
+    if raw_file.startswith(("data:", "http", "/")):
+        file_url = raw_file
+    else:
+        file_url = f"/uploads/{raw_file}"
+
+    return jsonify({"file_url": file_url})

@@ -15,7 +15,7 @@ def generate_envelope_id():
 
 
 def generate_doc_id():
-    return ''.join(random.choices(string.ascii_uppercase, k=3)) + "-" + str(random.randint(1000, 9999))
+    return ''.join(random.choices(string.ascii_uppercase, k=2)) + random.choice(string.digits)
 
 
 def generate_password():

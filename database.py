@@ -54,9 +54,62 @@ def init_db():
             similarity_index TEXT
         )
     """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'applicant',
+            active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     conn.commit()
     conn.close()
 
+
+# --- User Authentication Methods ---
+
+def create_user(name, password, role="applicant", active=1):
+    conn = get_db()
+    try:
+        cursor = conn.execute("""
+            INSERT INTO users (name, password, role, active)
+            VALUES (?, ?, ?, ?)
+        """, (name, password, role, int(bool(active))))
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def get_user_by_name(name):
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT * FROM users WHERE name = ?",
+            (name,)
+        ).fetchone()
+        return user
+    finally:
+        conn.close()
+
+
+def get_active_user_by_name(name):
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT * FROM users WHERE name = ? AND active = 1",
+            (name,)
+        ).fetchone()
+        return user
+    finally:
+        conn.close()
+
+
+# --- Application Methods ---
 
 def insert_application(data):
     conn = get_db()
@@ -89,31 +142,37 @@ def get_all_applications():
     return apps
 
 
-def get_application_by_doc_id(doc_id):
+def get_application_by_envelope_id(envelope_id):
     conn = get_db()
-    record = conn.execute("SELECT * FROM applications WHERE doc_id = ?", (doc_id,)).fetchone()
-    conn.close()
-    return record
-
-def get_application_by_file_sha(file_sha256):
-    conn = get_db()
-    record = conn.execute("SELECT * FROM applications WHERE file_sha256 = ?", (file_sha256,)).fetchone()
+    record = conn.execute("SELECT * FROM applications WHERE envelope_id = ?", (envelope_id,)).fetchone()
     conn.close()
     return record
 
 
-def update_application_review(doc_id, reviewer_name, reviewed_at):
+def get_police_clearance(envelope_id):
+    conn = get_db()
+    try:
+        app_row = conn.execute(
+            "SELECT police_clearance_filename FROM applications WHERE envelope_id = ?",
+            (envelope_id,)
+        ).fetchone()
+        return app_row
+    finally:
+        conn.close()
+
+
+def update_application_review(envelope_id, reviewer_name, reviewed_at):
     conn = get_db()
     conn.execute("""
         UPDATE applications
         SET status = 'Reviewed & Verified', reviewer_name = ?, reviewed_at = ?
-        WHERE doc_id = ?
-    """, (reviewer_name, reviewed_at, doc_id))
+        WHERE envelope_id = ?
+    """, (reviewer_name, reviewed_at, envelope_id))
     conn.commit()
     conn.close()
 
 
-def update_application_approval(doc_id, approver_name, approved_at, approver_ip, approver_device):
+def update_application_approval(envelope_id, approver_name, approved_at, approver_ip, approver_device):
     conn = get_db()
     conn.execute("""
         UPDATE applications
@@ -123,7 +182,7 @@ def update_application_approval(doc_id, approver_name, approved_at, approver_ip,
             approved_at = ?,
             approver_ip = ?,
             approver_device = ?
-        WHERE doc_id = ?
-    """, (approver_name, approved_at, approver_ip, approver_device, doc_id))
+        WHERE envelope_id = ?
+    """, (approver_name, approved_at, approver_ip, approver_device, envelope_id))
     conn.commit()
     conn.close()

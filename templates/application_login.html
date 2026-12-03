@@ -1,0 +1,308 @@
+{% extends "base_applicant.html" %} {% block title %}Applicant Login{% endblock
+%} {% block content %}
+<style>
+  @keyframes login-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .btn-spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: login-spin 0.8s linear infinite;
+  }
+</style>
+
+<div
+  style="
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  "
+>
+  <h2
+    style="
+      color: var(--primary, #1e3a8a);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-top: 0;
+    "
+  >
+    Applicant Login (የአመልካች መግቢያ)
+  </h2>
+  <p style="font-size: 13px; color: #475569; margin-bottom: 20px">
+    Sign in with your applicant credentials to access the Document
+    Authentication Application Form.
+  </p>
+
+  <div
+    id="loginError"
+    role="alert"
+    style="
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    "
+  ></div>
+
+  <form id="loginForm" novalidate>
+    <div style="margin-bottom: 16px">
+      <label
+        for="username"
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 6px;
+          color: #334155;
+        "
+      >
+        Username:
+      </label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        required
+        autocomplete="username"
+        placeholder="Enter your username"
+        style="
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 14px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+
+    <div style="margin-bottom: 22px">
+      <label
+        for="password"
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 6px;
+          color: #334155;
+        "
+      >
+        Password:
+      </label>
+
+      <div style="position: relative">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          style="
+            width: 100%;
+            padding: 10px 42px 10px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+        <button
+          type="button"
+          id="togglePasswordBtn"
+          aria-label="Show password"
+          style="
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+          "
+        >
+          <!-- Eye Closed (default) -->
+          <svg
+            id="eyeClosed"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+            />
+            <path
+              d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+            />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
+
+          <!-- Eye Open (hidden initially) -->
+          <svg
+            id="eyeOpen"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="display: none"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button
+      id="loginBtn"
+      type="submit"
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 11px 18px;
+        border: none;
+        border-radius: 5px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        background: var(--primary, #1e3a8a);
+        color: white;
+      "
+    >
+      <span id="btnSpinner" class="btn-spinner"></span>
+      <span id="btnText">Log In (ግባ)</span>
+    </button>
+  </form>
+</div>
+
+<script>
+  const loginForm = document.getElementById("loginForm");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const loginBtn = document.getElementById("loginBtn");
+  const btnSpinner = document.getElementById("btnSpinner");
+  const btnText = document.getElementById("btnText");
+  const loginError = document.getElementById("loginError");
+
+  function setLoading(isLoading) {
+    loginBtn.disabled = isLoading;
+    usernameInput.disabled = isLoading;
+    passwordInput.disabled = isLoading;
+    loginBtn.style.opacity = isLoading ? "0.75" : "1";
+    loginBtn.style.cursor = isLoading ? "not-allowed" : "pointer";
+    btnSpinner.style.display = isLoading ? "inline-block" : "none";
+    btnText.textContent = isLoading
+      ? "Signing in... (በመግባት ላይ...)"
+      : "Log In (ግባ)";
+  }
+
+  function showError(message) {
+    loginError.textContent = message;
+    loginError.style.display = "block";
+  }
+
+  loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    loginError.style.display = "none";
+
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!username || !password) {
+      showError("Please enter both your username and password.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: username,
+          password: password,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        showError(
+          data.error || data.message || "Invalid username or password.",
+        );
+        setLoading(false);
+        return;
+      }
+
+      const applicantUser = data["applicant-user"] || data.user || username;
+      const applicantKey = data["applicant-key"] || data.key || data.token;
+
+      if (!applicantKey) {
+        showError("Authentication succeeded but no session key was returned.");
+        setLoading(false);
+        return;
+      }
+
+      localStorage.setItem("applicant-user", applicantUser);
+      localStorage.setItem("applicant-key", applicantKey);
+
+      window.location.replace("/application");
+    } catch (err) {
+      showError("Unable to reach the server. Please try again.");
+      setLoading(false);
+    }
+  });
+
+  const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+  const eyeClosed = document.getElementById("eyeClosed");
+  const eyeOpen = document.getElementById("eyeOpen");
+
+  togglePasswordBtn.addEventListener("click", function () {
+    const isHidden = passwordInput.type === "password";
+    passwordInput.type = isHidden ? "text" : "password";
+
+    eyeClosed.style.display = isHidden ? "none" : "block";
+    eyeOpen.style.display = isHidden ? "block" : "none";
+    togglePasswordBtn.setAttribute(
+      "aria-label",
+      isHidden ? "Hide password" : "Show password",
+    );
+  });
+</script>
+{% endblock %}

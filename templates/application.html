@@ -873,5 +873,84 @@ Authentication - Application{% endblock %} {% block content %}
   Ministry of Foreign Affairs — Consular Affairs Directorate General | Digital
   Authentication Prototype
 </div>
+<!-- Auth Verification Loading Overlay -->
+<!-- <div
+  id="authCheckOverlay"
+  role="status"
+  aria-live="polite"
+  style="
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: #f8fafc;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  "
+>
+  <div style="text-align: center; max-width: 360px">
+    <div class="loading-spinner"></div>
+    <h3
+      style="margin: 0 0 8px 0; color: var(--primary, #1e3a8a); font-size: 18px"
+    >
+      Verifying Session...
+    </h3>
+    <p style="margin: 0; font-size: 14px; color: #64748b">
+      Checking your credentials, please wait...
+    </p>
+  </div>
+</div> -->
 
+<script>
+  // (async function verifyApplicantSession() {
+  //   const overlay = document.getElementById("authCheckOverlay");
+  //   const loginUrl = "/application/login";
+
+  //   const applicantUser = localStorage.getItem("applicant-user");
+  //   const applicantKey = localStorage.getItem("applicant-key");
+
+  //   if (!applicantUser || !applicantKey) {
+  //     window.location.replace(loginUrl);
+  //     return;
+  //   }
+
+  //   try {
+  //     const response = await fetch("/auth/check", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         "applicant-user": applicantUser,
+  //         "applicant-key": applicantKey,
+  //       }),
+  //     });
+
+  //     if (!response.ok) {
+  //       window.location.replace(loginUrl);
+  //       return;
+  //     }
+
+  //     // Optional: also handle JSON responses like { "valid": false } or { "authenticated": false }
+  //     const contentType = response.headers.get("content-type") || "";
+  //     if (contentType.includes("application/json")) {
+  //       const data = await response.json();
+  //       if (
+  //         data.valid === false ||
+  //         data.authenticated === false ||
+  //         data.ok === false
+  //       ) {
+  //         window.location.replace(loginUrl);
+  //         return;
+  //       }
+  //     }
+
+  //     // Credentials verified — reveal the application form
+  //     overlay.style.display = "none";
+  //   } catch (err) {
+  //     window.location.replace(loginUrl);
+  //   }
+  // })();
+</script>
 {% endblock %}

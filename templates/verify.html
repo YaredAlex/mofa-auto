@@ -453,7 +453,7 @@
       <!-- View Document -->
       <div class="document-action">
         <a
-          href="/certificate/{{ record['doc_id'] }}"
+          href="/public/view-pdf/{{ record['envelope_id'] }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -462,7 +462,7 @@
       </div>
 
       <!-- Verified Documents -->
-      <div class="verified-documents">
+      <!-- <div class="verified-documents">
         <h3 class="section-heading">Verified Documents</h3>
 
         <div class="document-list">
@@ -474,21 +474,21 @@
           <div class="document-page">
             <span>Page 1</span>
 
-            <!-- <a
+            <a
               href="/uploads/{{ record['filename'] }}"
               target="_blank"
               rel="noopener noreferrer"
             >
               View
-            </a> -->
+            </a>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Verify Another Document -->
-      <div class="another-document">
+      <!-- <div class="another-document">
         <a href="{{ request.path }}"> Verify another document </a>
-      </div>
+      </div> -->
 
       {% endif %}
     </div>

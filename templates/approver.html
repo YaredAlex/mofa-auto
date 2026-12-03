@@ -175,7 +175,7 @@ endblock %} {% block content %}
         {% if app['status'] != 'Approved' %}
         <form
           method="POST"
-          action="/approve/{{ app['doc_id'] }}"
+          action="/approve/{{ app['envelope_id'] }}"
           style="display: flex; gap: 5px"
         >
           <input
@@ -213,7 +213,7 @@ endblock %} {% block content %}
         </form>
         {% else %}
         <a
-          href="/certificate/{{ app['doc_id'] }}"
+          href="/public/view-pdf/{{ app['envelope_id'] }}"
           target="_blank"
           class="btn-primary-hover"
           style="

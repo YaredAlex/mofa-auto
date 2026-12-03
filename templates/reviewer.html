@@ -130,16 +130,11 @@ Inspection{% endblock %} {% block content %}
         {{ app['doc_type'] }}<br /><small>Ref: {{ app['doc_ref_no'] }}</small>
       </td>
       <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% set raw_file = app['police_clearance_file'] or app['filename'] %} {%
-        if raw_file %} {% if raw_file.startswith('data:') or
-        raw_file.startswith('http') or raw_file.startswith('/') %} {% set
-        file_url = raw_file %} {% else %} {% set file_url = '/uploads/' ~
-        raw_file %} {% endif %}
+        {% if app['has_file'] %}
         <button
           type="button"
           onclick="openFileModal(this)"
-          data-file-url="{{ file_url }}"
-          data-doc-id="{{ app['doc_id'] }}"
+          data-envelope-id="{{ app['envelope_id'] }}"
           data-applicant="{{ app['full_name'] }}"
           style="
             background: var(--primary);
@@ -213,7 +208,7 @@ Inspection{% endblock %} {% block content %}
         {% if app['status'] == 'Pending Review' %}
         <form
           method="POST"
-          action="/review/{{ app['doc_id'] }}"
+          action="/review/{{ app['envelope_id'] }}"
           style="display: flex; gap: 5px"
         >
           <input
@@ -341,39 +336,52 @@ Inspection{% endblock %} {% block content %}
 </div>
 
 <script>
-  function openFileModal(btn) {
-    const url = btn.getAttribute("data-file-url");
-    const docId = btn.getAttribute("data-doc-id");
+  async function openFileModal(btn) {
+    const envelopeId = btn.getAttribute("data-envelope-id");
     const applicant = btn.getAttribute("data-applicant");
     const modal = document.getElementById("file-modal");
     const title = document.getElementById("file-modal-title");
     const body = document.getElementById("file-modal-body");
     const newTabLink = document.getElementById("file-modal-newtab");
 
-    title.textContent = `Police Clearance Certificate — ${applicant} (${docId})`;
-    newTabLink.href = url;
-    body.innerHTML = "";
-
-    const lowerUrl = url.toLowerCase();
-    const isPdf =
-      lowerUrl.endsWith(".pdf") || lowerUrl.startsWith("data:application/pdf");
-
-    if (isPdf) {
-      const iframe = document.createElement("iframe");
-      iframe.src = url;
-      iframe.style.cssText =
-        "width: 100%; height: 75vh; border: none; border-radius: 4px;";
-      body.appendChild(iframe);
-    } else {
-      const img = document.createElement("img");
-      img.src = url;
-      img.alt = "Police Clearance Certificate";
-      img.style.cssText =
-        "max-width: 100%; max-height: 75vh; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px;";
-      body.appendChild(img);
-    }
-
+    title.textContent = `Police Clearance Certificate — ${applicant} (${envelopeId})`;
+    newTabLink.href = "#";
+    newTabLink.style.display = "none";
+    body.innerHTML = `<p style="padding: 40px; color: #64748b;">Loading document...</p>`;
     modal.style.display = "flex";
+
+    try {
+      const res = await fetch(`/api/file/${encodeURIComponent(envelopeId)}`);
+      if (!res.ok) throw new Error("Failed to load file");
+      const data = await res.json();
+      const url = data.file_url;
+
+      newTabLink.href = url;
+      newTabLink.style.display = "inline";
+      body.innerHTML = "";
+
+      const lowerUrl = url.toLowerCase();
+      const isPdf =
+        lowerUrl.endsWith(".pdf") ||
+        lowerUrl.startsWith("data:application/pdf");
+
+      if (isPdf) {
+        const iframe = document.createElement("iframe");
+        iframe.src = url;
+        iframe.style.cssText =
+          "width: 100%; height: 75vh; border: none; border-radius: 4px;";
+        body.appendChild(iframe);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Police Clearance Certificate";
+        img.style.cssText =
+          "max-width: 100%; max-height: 75vh; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px;";
+        body.appendChild(img);
+      }
+    } catch (err) {
+      body.innerHTML = `<p style="padding: 40px; color: #dc2626;">Could not load the document. Please try again.</p>`;
+    }
   }
 
   function closeFileModal() {
