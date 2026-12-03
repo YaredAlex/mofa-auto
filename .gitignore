@@ -4,4 +4,7 @@ workfile
 sample.pdf
 .env
 venv
-mofa_auth_portal.db
+# Database
+*.db
+*.sqlite
+*.sqlite3
