@@ -44,6 +44,49 @@ Authentication - Application{% endblock %} {% block content %}
     >
       A. Application Details
     </h3>
+
+    <div
+      style="
+        margin-bottom: 15px;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+      "
+    >
+      <label
+        for="clearanceMode"
+        style="
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 5px;
+          color: #334155;
+        "
+        >Clearance Service Option:</label
+      >
+      <select
+        id="clearanceMode"
+        name="clearance_mode"
+        style="
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 14px;
+          box-sizing: border-box;
+          background: white;
+        "
+      >
+        <option value="approve_clearance">
+          Approve Clearance (Upload Existing Police Clearance Certificate)
+        </option>
+        <option value="request_clearance">
+          Request Clearance (Generate Certificate of Good Conduct)
+        </option>
+      </select>
+    </div>
+
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
       <div>
         <label
@@ -198,7 +241,7 @@ Authentication - Application{% endblock %} {% block content %}
           "
         />
       </div>
-      <div>
+      <!-- <div>
         <label
           style="
             display: block;
@@ -222,7 +265,7 @@ Authentication - Application{% endblock %} {% block content %}
             box-sizing: border-box;
           "
         />
-      </div>
+      </div> -->
     </div>
 
     <div
@@ -233,6 +276,31 @@ Authentication - Application{% endblock %} {% block content %}
         margin-top: 12px;
       "
     >
+      <!-- <div>
+        <label
+          style="
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+          "
+          >Fayda National ID (FAN/FIN):</label
+        >
+        <input
+          type="text"
+          name="fayda_id"
+          placeholder="12-digit Fayda ID"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+          "
+        />
+      </div> -->
       <div>
         <label
           style="
@@ -258,90 +326,6 @@ Authentication - Application{% endblock %} {% block content %}
           <option value="Male">Male / ወንድ</option>
           <option value="Female">Female / ሴት</option>
         </select>
-      </div>
-      <div>
-        <label
-          style="
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #334155;
-          "
-          >Date of Birth:</label
-        >
-        <input
-          type="date"
-          name="dob"
-          style="
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 14px;
-            box-sizing: border-box;
-          "
-        />
-      </div>
-      <div>
-        <label
-          style="
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #334155;
-          "
-          >Place of Birth:</label
-        >
-        <input
-          type="text"
-          name="place_of_birth"
-          placeholder="e.g., JIMMA"
-          style="
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 14px;
-            box-sizing: border-box;
-          "
-        />
-      </div>
-    </div>
-
-    <div
-      style="
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 15px;
-        margin-top: 12px;
-      "
-    >
-      <div>
-        <label
-          style="
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #334155;
-          "
-          >Fayda National ID (FAN/FIN):</label
-        >
-        <input
-          type="text"
-          name="fayda_id"
-          placeholder="12-digit Fayda ID"
-          style="
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 14px;
-            box-sizing: border-box;
-          "
-        />
       </div>
       <div>
         <label
@@ -397,7 +381,7 @@ Authentication - Application{% endblock %} {% block content %}
       </div>
     </div>
 
-    <div style="margin-top: 12px">
+    <!-- <div style="margin-top: 12px">
       <label
         style="
           display: block;
@@ -421,7 +405,7 @@ Authentication - Application{% endblock %} {% block content %}
           box-sizing: border-box;
         "
       />
-    </div>
+    </div> -->
 
     <h3
       style="
@@ -556,7 +540,7 @@ Authentication - Application{% endblock %} {% block content %}
           <option value="Police Clearance Certificate (Good Conduct)">
             Police Clearance Certificate (ከወንጀል ነፃ)
           </option>
-          <option value="Foreign Employment Contract">
+          <!-- <option value="Foreign Employment Contract">
             Foreign Employment Contract (የስራ ውል)
           </option>
           <option value="Educational / Training Certificate">
@@ -564,10 +548,10 @@ Authentication - Application{% endblock %} {% block content %}
           </option>
           <option value="Commercial / Power of Attorney">
             Commercial / Power of Attorney
-          </option>
+          </option> -->
         </select>
       </div>
-      <div>
+      <div id="DocumentReferenceNumberWrapper">
         <label
           style="
             display: block;
@@ -579,6 +563,7 @@ Authentication - Application{% endblock %} {% block content %}
           >Document Reference Number:</label
         >
         <input
+          id="DocumentReferenceNumberInput"
           type="text"
           name="doc_ref_no"
           required
@@ -593,7 +578,7 @@ Authentication - Application{% endblock %} {% block content %}
           "
         />
       </div>
-      <div>
+      <div id="DocumentIssueDateWrapper">
         <label
           style="
             display: block;
@@ -605,6 +590,7 @@ Authentication - Application{% endblock %} {% block content %}
           >Document Issue Date:</label
         >
         <input
+          id="DocumentIssueDateInput"
           type="date"
           name="doc_issue_date"
           required
@@ -628,7 +614,7 @@ Authentication - Application{% endblock %} {% block content %}
         margin-top: 12px;
       "
     >
-      <div>
+      <div id="policeClearanceWrapper">
         <label
           style="
             display: block;
@@ -640,6 +626,7 @@ Authentication - Application{% endblock %} {% block content %}
           >1. Police Clearance Certificate (PDF, JPG, PNG):</label
         >
         <input
+          id="policeClearanceInput"
           type="file"
           name="police_clearance"
           accept=".pdf,.jpg,.jpeg,.png"
@@ -734,6 +721,262 @@ Authentication - Application{% endblock %} {% block content %}
       </div>
     </div>
 
+    <!-- section D -->
+    <div id="sectionD" style="display: none">
+      <h3
+        style="
+          color: var(--secondary);
+          margin-top: 25px;
+          margin-bottom: 10px;
+          font-size: 16px;
+          border-left: 4px solid var(--accent);
+          padding-left: 10px;
+        "
+      >
+        D. Certificate of Good Conduct Details
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
+        <!-- <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Document ID:</label
+          >
+          <input
+            type="text"
+            name="clearance_doc_id"
+            placeholder="e.g., ፌ/ፖ/3-1 m/F0M/2026"
+            value="ፌ/ፖ/3-1 "
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div> -->
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Clearance Type:</label
+          >
+          <select
+            name="clearance_type"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          >
+            <option value="Self">Self</option>
+            <option value="Agent">Representative / Agent</option>
+          </select>
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Date of Birth:</label
+          >
+          <input
+            type="date"
+            name="dob"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Place of Birth:</label
+          >
+          <input
+            type="text"
+            name="place_of_birth"
+            placeholder="Addis Ababa"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Country:</label
+          >
+          <input
+            type="text"
+            name="address_country"
+            placeholder="Ethiopia"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Region:</label
+          >
+          <input
+            type="text"
+            name="address_region"
+            placeholder="e.g., Addis Ababa (city)"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Sub City:</label
+          >
+          <input
+            type="text"
+            name="address_sub_city"
+            placeholder="e.g., Yeka"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+      </div>
+
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 15px;
+          margin-top: 12px;
+        "
+      >
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+            >Woreda:</label
+          >
+          <input
+            type="text"
+            name="address_woreda"
+            placeholder="e.g., Woreda 02"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+        <div>
+          <label
+            style="
+              display: block;
+              font-size: 13px;
+              font-weight: 600;
+              margin-bottom: 5px;
+              color: #334155;
+            "
+          >
+            Photo (Take Photo or Upload):</label
+          >
+          <input
+            type="file"
+            name="applicant_clearance_photo"
+            accept="image/*"
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 5px;
+              font-size: 14px;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Declaration -->
     <div
       style="
         margin-top: 18px;
@@ -846,6 +1089,63 @@ Authentication - Application{% endblock %} {% block content %}
   const loadingDialog = document.getElementById("loadingDialog");
   const submitBtn = document.getElementById("submitBtn");
 
+  const clearanceMode = document.getElementById("clearanceMode");
+  const sectionD = document.getElementById("sectionD");
+  const sectionDFields = sectionD.querySelectorAll("input, select, textarea");
+  const policeClearanceWrapper = document.getElementById(
+    "policeClearanceWrapper",
+  );
+  const policeClearanceInput = document.getElementById("policeClearanceInput");
+  const DocumentReferenceNumberWrapper = document.getElementById(
+    "DocumentReferenceNumberWrapper",
+  );
+  const DocumentReferenceNumberInput = document.getElementById(
+    "DocumentReferenceNumberInput",
+  );
+
+  const DocumentIssueDateWrapper = document.getElementById(
+    "DocumentIssueDateWrapper",
+  );
+  const DocumentIssueDateInput = document.getElementById(
+    "DocumentIssueDateInput",
+  );
+
+  function toggleClearanceMode() {
+    const isRequestClearance = clearanceMode.value === "request_clearance";
+
+    // Show/hide Section D and toggle required on its fields
+    sectionD.style.display = isRequestClearance ? "block" : "none";
+    sectionDFields.forEach((field) => {
+      field.required = isRequestClearance;
+    });
+
+    // Show/hide Police Clearance upload and toggle required
+    for (const element of [
+      policeClearanceWrapper,
+      DocumentIssueDateWrapper,
+      DocumentReferenceNumberWrapper,
+    ]) {
+      element.style.display = isRequestClearance ? "none" : "block";
+    }
+    for (const element of [
+      policeClearanceInput,
+      DocumentIssueDateInput,
+      DocumentReferenceNumberInput,
+    ]) {
+      element.required = !isRequestClearance;
+    }
+
+    // Clear selected file if switching to Request Clearance so backend generates PDF
+    if (isRequestClearance) {
+      policeClearanceInput.value = "";
+      DocumentReferenceNumberInput.value = "";
+      DocumentIssueDateInput.value = "";
+    }
+  }
+
+  clearanceMode.addEventListener("change", toggleClearanceMode);
+  toggleClearanceMode();
+
   authForm.addEventListener("submit", function () {
     // Show the loading dialog
     loadingDialog.style.display = "flex";
@@ -857,8 +1157,9 @@ Authentication - Application{% endblock %} {% block content %}
     submitBtn.textContent = "Uploading... (እየተጫነ ነው...)";
   });
 
-  // Reset dialog if the user navigates back using the browser Back button
+  // Reset dialog & sync toggle if the user navigates back using the browser Back button
   window.addEventListener("pageshow", function (event) {
+    toggleClearanceMode();
     if (event.persisted) {
       loadingDialog.style.display = "none";
       submitBtn.disabled = false;

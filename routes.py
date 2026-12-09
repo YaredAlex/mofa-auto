@@ -1,6 +1,7 @@
 import os
 import uuid
 from datetime import datetime
+from weasyprint import HTML
 from flask import Blueprint, current_app, request, render_template, redirect, url_for, jsonify, abort, send_from_directory, abort
 from database import (
     get_active_user_by_name,
@@ -12,6 +13,7 @@ from database import (
     update_application_approval,
 )
 from utils import (
+    generate_clearance_doc_id,
     generate_envelope_id,
     generate_doc_id,
     generate_password,
@@ -173,11 +175,9 @@ def auth_check():
 def uploaded_file(filename):
     return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename)
 
-
 @main_bp.route('/submit', methods=['POST'])
 def submit():
     required_files = {
-        'police_clearance': 'Police Clearance Certificate',
         'passport_scan': 'Passport Scan',
         'applicant_photo': 'Applicant Photo',
         'applicant_signature': 'Applicant Signature',
@@ -190,6 +190,12 @@ def submit():
             return f"Missing required upload: {label}.", 400
         uploaded_files[field] = file
 
+    # Optional uploads: Police Clearance Certificate & Applicant Clearance Photo
+    for optional_field in ('police_clearance', 'applicant_clearance_photo'):
+        opt_file = request.files.get(optional_field)
+        if opt_file and opt_file.filename != '':
+            uploaded_files[optional_field] = opt_file
+
     saved_files = {}
     saved_paths = {}
     for field, file in uploaded_files.items():
@@ -201,35 +207,92 @@ def submit():
         saved_files[field] = safe_filename
         saved_paths[field] = filepath
 
-    # Hash the saved (compressed) Police Clearance Certificate
-    file_hash = compute_file_hash(saved_paths['police_clearance'])
-
+    # Generate IDs before rendering the clearance PDF template
     envelope_id = generate_envelope_id()
+    doc_ref_no = generate_envelope_id()
     doc_id = generate_doc_id()
     password = generate_password()
     now_utc = datetime.utcnow().strftime("%d %b %Y %H:%M:%S UTC")
+    clearance_doc_id = generate_clearance_doc_id()
+    # Build context dictionary matching the Page 3 Clearance template
+    app_data = {
+        'envelope_id': envelope_id,
+        'doc_id': doc_id,
+        'application_type': request.form.get('application_type'),
+        'nationality_type': request.form.get('nationality_type'),
+        'processing_center': request.form.get('processing_center'),
+        'title': request.form.get('title'),
+        'full_name': request.form.get('full_name', '').upper(),
+        'full_name_am': request.form.get('full_name_am', ''),
+        'gender': request.form.get('gender'),
+        'dob': request.form.get('dob'),
+        'place_of_birth': request.form.get('place_of_birth', '').upper(),
+        'phone': request.form.get('phone'),
+        'email': request.form.get('email'),
+        'full_address': request.form.get('full_address'),
+        'fayda_id': request.form.get('fayda_id'),
+        'passport_no': request.form.get('passport_no', '').upper(),
+        'passport_issued_on': request.form.get('passport_issued_on'),
+        'destination_country': request.form.get('destination_country'),
+        'doc_type': request.form.get('doc_type'),
+        'doc_ref_no': request.form.get('doc_ref_no') or doc_ref_no,
+        'doc_issue_date': request.form.get('doc_issue_date'),
+        'applicant_photo_filename': saved_files['applicant_photo'],
+        'clearance_doc_id': clearance_doc_id,
+        'clearance_type': request.form.get('clearance_type', ''),
+        'address_country': request.form.get('address_country', '').strip(),
+        'address_region': request.form.get('address_region', '').strip(),
+        'address_sub_city': request.form.get('address_sub_city', '').strip(),
+        'address_woreda': request.form.get('address_woreda', '').strip(),
+        'applicant_clearance_photo': saved_files.get('applicant_clearance_photo'),
+    }
+
+    # Only generate the clearance PDF if no police_clearance file was uploaded
+    if 'police_clearance' not in saved_files:
+        applicant_clearance_photo = file_to_image_data_uri(
+            app_data['applicant_clearance_photo'] or app_data['applicant_photo_filename'],
+            current_app.config['UPLOAD_FOLDER'],
+            convert_pdf=True,
+        )
+        clearance_html = render_template(
+            'clearance_pdf.html',
+            app=app_data,
+            applicant_clearance_photo=applicant_clearance_photo,
+        )
+        clearance_filename = f"police_clearance_{envelope_id}.pdf"
+        clearance_filepath = os.path.join(
+            current_app.config['UPLOAD_FOLDER'],
+            clearance_filename,
+        )
+        HTML(string=clearance_html, base_url=request.url_root).write_pdf(clearance_filepath)
+
+        saved_files['police_clearance'] = clearance_filename
+        saved_paths['police_clearance'] = clearance_filepath
+
+    # Hash the Police Clearance Certificate (uploaded or generated)
+    file_hash = compute_file_hash(saved_paths['police_clearance'])
 
     insert_application((
         envelope_id, doc_id, password,
-        request.form.get('application_type'),
-        request.form.get('nationality_type'),
-        request.form.get('processing_center'),
-        request.form.get('title'),
-        request.form.get('full_name', '').upper(),
-        request.form.get('full_name_am', ''),
-        request.form.get('gender'),
-        request.form.get('dob'),
-        request.form.get('place_of_birth', '').upper(),
-        request.form.get('phone'),
-        request.form.get('email'),
-        request.form.get('full_address'),
-        request.form.get('fayda_id'),
-        request.form.get('passport_no', '').upper(),
-        request.form.get('passport_issued_on'),
-        request.form.get('destination_country'),
-        request.form.get('doc_type'),
-        request.form.get('doc_ref_no'),
-        request.form.get('doc_issue_date'),
+        app_data['application_type'],
+        app_data['nationality_type'],
+        app_data['processing_center'],
+        app_data['title'],
+        app_data['full_name'],
+        app_data['full_name_am'],
+        app_data['gender'],
+        app_data['dob'],
+        app_data['place_of_birth'],
+        app_data['phone'],
+        app_data['email'],
+        app_data['full_address'],
+        app_data['fayda_id'],
+        app_data['passport_no'],
+        app_data['passport_issued_on'],
+        app_data['destination_country'],
+        app_data['doc_type'],
+        app_data['doc_ref_no'],
+        app_data['doc_issue_date'],
         saved_files['police_clearance'],
         saved_files['passport_scan'],
         saved_files['applicant_photo'],
@@ -239,7 +302,15 @@ def submit():
         now_utc,
         request.remote_addr or '127.0.0.1',
         request.headers.get('User-Agent', 'Web Browser')[:60],
-        '99.99489% Similarity'
+        '99.99489% Similarity',
+        # Section D: Certificate of Good Conduct Details
+        app_data['clearance_doc_id'],
+        app_data['clearance_type'],
+        app_data['address_country'],
+        app_data['address_region'],
+        app_data['address_sub_city'],
+        app_data['address_woreda'],
+        app_data['applicant_clearance_photo'],
     ))
 
     return render_template(
@@ -250,8 +321,6 @@ def submit():
         saved_files=saved_files,
         file_hash=file_hash,
     )
-
-
 @main_bp.route('/reviewer')
 def reviewer_desk():
     

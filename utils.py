@@ -8,14 +8,26 @@ import mimetypes
 from io import BytesIO
 import qrcode
 import pymupdf  # PyMuPDF
-
+from datetime import datetime
 
 def generate_envelope_id():
     return uuid.uuid4().hex[:24]
 
 
 def generate_doc_id():
-    return ''.join(random.choices(string.ascii_uppercase, k=2)) + random.choice(string.digits)
+    return ''.join(random.choices(string.ascii_uppercase, k=2)) + random.choice(string.ascii_uppercase + string.digits)
+
+
+def generate_clearance_doc_id(include_prefix=True):
+    first_char = random.choice(string.ascii_lowercase)
+    middle_code = (
+        random.choice(string.ascii_uppercase)
+        + random.choice(string.ascii_uppercase + string.digits)
+        + random.choice(string.ascii_uppercase)
+    )
+    year = datetime.now().year
+    suffix = f"{first_char}/{middle_code}/{year}"
+    return f"ፌ/ፖ/3-1 {suffix}" if include_prefix else suffix
 
 
 def generate_password():

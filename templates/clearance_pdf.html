@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        font-family: Arial, "Helvetica Neue", "Noto Sans Ethiopic", sans-serif;
+      }
+      /* Lock exact print dimensions across PC and Mobile */
+      @page {
+        size: A4 portrait;
+        margin: 0;
+        height: 88%;
+        width: 90%;
+      }
+
+      @media print {
+        html,
+        body {
+          width: 190mm !important;
+          background: white !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        .print-bar {
+          display: none !important;
+        }
+
+        #certificate-pages {
+          width: 190mm !important;
+          transform: none !important;
+          margin: 0 !important;
+        }
+
+        .page {
+          width: 190mm !important;
+          min-height: 280mm !important;
+          height: 280mm !important;
+          margin: 0 !important;
+          box-shadow: none !important;
+          page-break-after: always !important;
+          break-after: page !important;
+          overflow: hidden !important;
+        }
+
+        .page:last-of-type {
+          page-break-after: auto !important;
+          break-after: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ==================== PAGE 3: Clearance ==================== -->
+    <div
+      class="page"
+      style="
+        width: 800px;
+        min-height: 1120px;
+        margin: 0 auto 0 auto;
+        background: white;
+        padding: 16px 26px 24px 26px;
+        box-sizing: border-box;
+        position: relative;
+        line-height: 1.5;
+        color: black;
+      "
+    >
+      <!-- Clearance Document ID -->
+      <div style="font-size: 10px; margin-bottom: 6px; padding-left: 12px">
+        Document ID: {{ app['clearance_doc_id'] }}
+      </div>
+
+      <!-- Centered Official Federal Police Header -->
+      <div style="text-align: center; margin-bottom: 14px; color: black">
+        <div
+          style="
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <img
+            src="{{ url_for('static', filename='assets/police_logo.png') }}"
+            width="74"
+            alt="Federal Police Emblem"
+            style="
+              margin-bottom: 8px;
+              display: inline-block;
+              max-width: 74px !important;
+            "
+          />
+        </div>
+        <h1
+          style="
+            margin: 0;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1e2a78;
+            letter-spacing: 0.4px;
+          "
+        >
+          ETHIOPIAN FEDERAL GOVERNMENT
+        </h1>
+        <p style="margin: 0; font-size: 14.5px">
+          FEDERAL POLICE CRIME INVESTIGATION BUREAU
+        </p>
+        <p style="margin: 0; font-size: 14.5px; font-weight: 500">
+          FORENSIC INVESTIGATION DEPUTY MAIN DEPARTMENT
+        </p>
+      </div>
+
+      <!-- Introductory Description -->
+      <p
+        style="
+          font-size: 12.5px;
+          line-height: 1.5;
+          color: #111;
+          text-align: center;
+          font-weight: 400;
+          border-top: 2px solid black;
+          border-bottom: 2px solid black;
+          padding: 12px 0 14px;
+          margin: 12px 0 24px 0;
+        "
+      >
+        This form facilitates the application process for obtaining a
+        Certificate of Good Conduct through the Federal Police Crime
+        Investigation Bureau. It enables applicants to submit the information
+        and documents required for criminal record verification and background
+        screening. By completing this form, applicants confirm the accuracy of
+        the information provided and request the issuance of a Certificate of
+        Good Conduct for official, legal, employment, immigration, or <br />
+        other authorized purposes, in accordance with applicable laws and
+        regulations
+      </p>
+
+      <!-- Centered Document Title -->
+      <div
+        style="
+          text-align: center;
+          font-size: 13.5px;
+          font-weight: 500;
+          margin-bottom: 20px;
+        "
+      >
+        Certificate of Good Conduct
+      </div>
+
+      <!-- Applicant Photo -->
+      <div style="margin-bottom: 20px">
+        <h3
+          style="
+            font-size: 14px;
+            font-weight: 500;
+            color: black;
+            margin: 0 0 10px 0;
+          "
+        >
+          Applicant Photo
+        </h3>
+        {% set photo_file = applicant_clearance_photo %}
+        <div
+          style="
+            width: 155px;
+            height: 185px;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+            background: #f8fafc;
+          "
+        >
+          {% if photo_file %}
+          <img
+            src="{{ photo_file }}"
+            alt="Applicant Photo"
+            style="width: 100%; height: 100%; object-fit: cover; display: block"
+          />
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Applicant Information -->
+      {% set name_parts = (app['full_name'] or '').split() %}
+      <div
+        style="
+          padding: 6px 0 32px 0;
+          margin-bottom: 14px;
+          border-bottom: 2px solid black;
+        "
+      >
+        <h3
+          style="
+            font-size: 14px;
+            font-weight: 500;
+            color: black;
+            margin: 0 0 14px 0;
+          "
+        >
+          Applicant Information
+        </h3>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 165px 1fr 165px 1fr;
+            row-gap: 12px;
+            column-gap: 14px;
+            font-size: 12.5px;
+            align-items: start;
+          "
+        >
+          <div style="color: black">Clearance Type</div>
+          <div style="font-weight: bold">
+            {{ app['clearance_type'] or 'Self' }}
+          </div>
+
+          <div style="color: black">Title</div>
+          <div style="font-weight: bold">{{ app['title'] }}</div>
+
+          <div style="color: black">First Name</div>
+          <div style="font-weight: bold">
+            {{ name_parts[0] if name_parts else '' }}
+          </div>
+
+          <div style="color: black">Last Name</div>
+          <div style="font-weight: bold">
+            {{ name_parts[-1] if name_parts|length > 1 else '' }}
+          </div>
+
+          <div style="color: black">Mobile Number</div>
+          <div style="font-weight: bold">{{ app['phone'] }}</div>
+
+          <div style="color: black">Email</div>
+          <div style="font-weight: bold; word-break: break-word">
+            {{ app['email'] }}
+          </div>
+
+          <div style="color: black">Gender</div>
+          <div style="font-weight: bold">{{ app['gender'] }}</div>
+
+          <div style="color: black">Place of Birth</div>
+          <div style="font-weight: bold">{{ app['place_of_birth'] }}</div>
+
+          <div style="color: black">Date of Birth</div>
+          <div style="font-weight: bold">{{ app['dob'] }}</div>
+        </div>
+      </div>
+
+      <!-- Address Information -->
+      <div style="padding: 4px 0 16px 0">
+        <h3
+          style="
+            font-size: 14px;
+            font-weight: 500;
+            color: black;
+            margin: 0 0 14px 0;
+          "
+        >
+          Address Information
+        </h3>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 165px 1fr 165px 1fr;
+            row-gap: 12px;
+            column-gap: 14px;
+            font-size: 12.5px;
+            align-items: start;
+          "
+        >
+          <div style="color: black">Country</div>
+          <div style="font-weight: bold">{{ app['address_country'] }}</div>
+
+          <div style="color: black">Sub City</div>
+          <div style="font-weight: bold">{{ app['address_sub_city'] }}</div>
+
+          <div style="color: black">Region</div>
+          <div style="font-weight: bold">{{ app['address_region'] }}</div>
+
+          <div style="color: black">Woreda</div>
+          <div style="font-weight: bold">{{ app['address_woreda'] }}</div>
+        </div>
+      </div>
+
+      <!-- Footer with Top Border -->
+      <div
+        style="
+          position: relative;
+          width: 100%;
+          color: black;
+          border-top: 2px solid rgb(107, 107, 107);
+          padding-top: 12px;
+          margin-top: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+        "
+      ></div>
+    </div>
+  </body>
+</html>

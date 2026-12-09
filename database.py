@@ -110,7 +110,6 @@ def get_active_user_by_name(name):
 
 
 # --- Application Methods ---
-
 def insert_application(data):
     conn = get_db()
     try:
@@ -121,15 +120,55 @@ def insert_application(data):
                 fayda_id, passport_no, passport_issued_on, destination_country, doc_type, doc_ref_no,
                 doc_issue_date, police_clearance_filename, passport_scan_filename, applicant_photo_filename,
                 applicant_signature_filename, file_sha256, status, submitted_at, submitter_ip,
-                submitter_device, similarity_index
+                submitter_device, similarity_index,
+                clearance_doc_id, clearance_type, address_country, address_region,
+                address_sub_city, address_woreda, applicant_clearance_photo
             ) VALUES (
                 ?, ?, ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?,
                 ?, ?, ?, ?,
-                ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?
             )
         """, data)
+        conn.commit()
+    finally:
+        conn.close()
+
+def update_clearance_details(
+    envelope_id,
+    clearance_doc_id,
+    clearance_type,
+    address_country,
+    address_region,
+    address_sub_city,
+    address_woreda,
+    applicant_clearance_photo,
+):
+    conn = sqlite3.connect(Config.DB_FILE)
+    try:
+        conn.execute("""
+            UPDATE applications
+            SET clearance_doc_id = ?,
+                clearance_type = ?,
+                address_country = ?,
+                address_region = ?,
+                address_sub_city = ?,
+                address_woreda = ?,
+                applicant_clearance_photo = ?
+            WHERE envelope_id = ?
+        """, (
+            clearance_doc_id,
+            clearance_type,
+            address_country,
+            address_region,
+            address_sub_city,
+            address_woreda,
+            applicant_clearance_photo,
+            envelope_id,
+        ))
         conn.commit()
     finally:
         conn.close()
