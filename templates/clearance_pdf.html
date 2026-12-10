@@ -238,7 +238,13 @@
           <div style="font-weight: bold">{{ app['phone'] }}</div>
 
           <div style="color: black">Email</div>
-          <div style="font-weight: bold; word-break: break-word">
+          <div
+            style="
+              font-weight: bold;
+              word-break: break-word;
+              text-transform: lowercase;
+            "
+          >
             {{ app['email'] }}
           </div>
 
