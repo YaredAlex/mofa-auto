@@ -39,7 +39,7 @@
         }
 
         .page {
-          width: 204mm !important;
+          width: 203mm !important;
           min-height: 280mm !important;
           height: 280mm !important;
           margin: 0 !important;
@@ -225,12 +225,12 @@
           <div style="font-weight: bold">{{ app['title'] }}</div>
 
           <div style="color: black">First Name</div>
-          <div style="font-weight: bold; text-transform: capitalize">
+          <div style="font-weight: bold; text-transform: capitalize !important">
             {{ name_parts[0] if name_parts else '' }}
           </div>
 
           <div style="color: black">Last Name</div>
-          <div style="font-weight: bold; text-transform: capitalize">
+          <div style="font-weight: bold; text-transform: capitalize !important">
             {{ name_parts[-1] if name_parts|length > 1 else '' }}
           </div>
 
@@ -252,7 +252,7 @@
           <div style="font-weight: bold">{{ app['gender'] }}</div>
 
           <div style="color: black">Place of Birth</div>
-          <div style="font-weight: bold; text-transform: capitalize">
+          <div style="font-weight: bold; text-transform: capitalize !important">
             {{ app['place_of_birth'] }}
           </div>
 
