@@ -13,7 +13,7 @@
         size: A4 portrait;
         margin: 0;
         height: 91%;
-        width: 94%;
+        width: 96%;
       }
 
       @media print {
@@ -39,7 +39,7 @@
         }
 
         .page {
-          width: 200mm !important;
+          width: 205mm !important;
           min-height: 280mm !important;
           height: 280mm !important;
           margin: 0 !important;
@@ -61,7 +61,7 @@
     <div
       class="page"
       style="
-        width: 800px;
+        width: 820px;
         min-height: 1120px;
         margin: 0 auto 0 auto;
         background: white;
@@ -213,7 +213,7 @@
             column-gap: 14px;
             font-size: 12.5px;
             align-items: start;
-            text-transform: capitalize;
+            text-transform: capitalize !important;
           "
         >
           <div style="color: black">Clearance Type</div>
@@ -242,7 +242,7 @@
             style="
               font-weight: bold;
               word-break: break-word;
-              text-transform: lowercase;
+              text-transform: lowercase !important;
             "
           >
             {{ app['email'] }}
@@ -279,7 +279,7 @@
             column-gap: 14px;
             font-size: 12.5px;
             align-items: start;
-            text-transform: capitalize;
+            text-transform: capitalize !important;
           "
         >
           <div style="color: black">Country</div>
