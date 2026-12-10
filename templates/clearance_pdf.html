@@ -39,7 +39,7 @@
         }
 
         .page {
-          width: 203mm !important;
+          width: 204mm !important;
           min-height: 280mm !important;
           height: 280mm !important;
           margin: 0 !important;
@@ -132,12 +132,13 @@
         "
       >
         This form facilitates the application process for obtaining a
-        Certificate of Good Conduct through the Federal Police Crime
-        Investigation Bureau. It enables applicants to submit the information
-        and documents required for criminal record verification and background
-        screening. By completing this form, applicants confirm the accuracy of
-        the information provided and request the issuance of a Certificate of
-        Good Conduct for official, legal, employment, immigration, or <br />
+        Certificate of Good Conduct through the Federal <br />
+        Police Crime Investigation Bureau. It enables applicants to submit the
+        information and documents required for criminal record <br />
+        verification and background screening. By completing this form,
+        applicants confirm the accuracy of the information <br />
+        provided and request the issuance of a Certificate of Good Conduct for
+        official, legal, employment, immigration, or <br />
         other authorized purposes, in accordance with applicable laws and
         regulations
       </p>
@@ -187,7 +188,7 @@
       </div>
 
       <!-- Applicant Information -->
-      {% set name_parts = (app['full_name'] or '').split() %}
+      {% set name_parts = (app['full_name'] or '').title().split() %}
       <div
         style="
           padding: 6px 0 32px 0;
@@ -253,7 +254,7 @@
 
           <div style="color: black">Place of Birth</div>
           <div style="font-weight: bold; text-transform: capitalize !important">
-            {{ app['place_of_birth'] }}
+            {{ (app['place_of_birth'] or '') | title }}
           </div>
 
           <div style="color: black">Date of Birth</div>
