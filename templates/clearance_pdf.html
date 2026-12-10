@@ -39,7 +39,7 @@
         }
 
         .page {
-          width: 205mm !important;
+          width: 204mm !important;
           min-height: 280mm !important;
           height: 280mm !important;
           margin: 0 !important;
@@ -225,12 +225,12 @@
           <div style="font-weight: bold">{{ app['title'] }}</div>
 
           <div style="color: black">First Name</div>
-          <div style="font-weight: bold">
+          <div style="font-weight: bold; text-transform: capitalize">
             {{ name_parts[0] if name_parts else '' }}
           </div>
 
           <div style="color: black">Last Name</div>
-          <div style="font-weight: bold">
+          <div style="font-weight: bold; text-transform: capitalize">
             {{ name_parts[-1] if name_parts|length > 1 else '' }}
           </div>
 
@@ -252,7 +252,9 @@
           <div style="font-weight: bold">{{ app['gender'] }}</div>
 
           <div style="color: black">Place of Birth</div>
-          <div style="font-weight: bold">{{ app['place_of_birth'] }}</div>
+          <div style="font-weight: bold; text-transform: capitalize">
+            {{ app['place_of_birth'] }}
+          </div>
 
           <div style="color: black">Date of Birth</div>
           <div style="font-weight: bold">{{ app['dob'] }}</div>
@@ -283,16 +285,24 @@
           "
         >
           <div style="color: black">Country</div>
-          <div style="font-weight: bold">{{ app['address_country'] }}</div>
+          <div style="font-weight: bold; text-transform: capitalize">
+            {{ app['address_country'] }}
+          </div>
 
           <div style="color: black">Sub City</div>
-          <div style="font-weight: bold">{{ app['address_sub_city'] }}</div>
+          <div style="font-weight: bold; text-transform: capitalize">
+            {{ app['address_sub_city'] }}
+          </div>
 
           <div style="color: black">Region</div>
-          <div style="font-weight: bold">{{ app['address_region'] }}</div>
+          <div style="font-weight: bold; text-transform: capitalize">
+            {{ app['address_region'] }}
+          </div>
 
           <div style="color: black">Woreda</div>
-          <div style="font-weight: bold">{{ app['address_woreda'] }}</div>
+          <div style="font-weight: bold; text-transform: capitalize">
+            {{ app['address_woreda'] }}
+          </div>
         </div>
       </div>
 
