@@ -362,9 +362,8 @@ def approve_doc(envelope_id):
     now_utc = datetime.utcnow().strftime("%d %b %Y %H:%M:%S UTC")
     approver_ip = request.remote_addr or '127.0.0.1'
     approver_device = request.headers.get('User-Agent', 'Windows/Chrome')[:60]
-    print("before approval")
-    update_application_approval(envelope_id, approver_name, now_utc, approver_ip, approver_device)
-    print("after approval")
+    #update pdf generating route
+    # update_application_approval(envelope_id, approver_name, now_utc, approver_ip, approver_device)
     return redirect(url_for('main.approver_desk'))
 
 
