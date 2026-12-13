@@ -1,6 +1,6 @@
 import sqlite3
 from config import Config
-
+import math
 
 def get_db():
     conn = sqlite3.connect(Config.DB_FILE)
@@ -179,8 +179,6 @@ def get_all_applications():
     apps = conn.execute("SELECT * FROM applications ORDER BY rowid DESC").fetchall()
     conn.close()
     return apps
-
-import math
 
 
 def get_applications_paginated(page=1, per_page=50, search=""):

@@ -24,233 +24,446 @@ Inspection{% endblock %} {% block content %}
     Inspect submitted documents, verify Fayda/Passport match, and forward
     verified files to the Consular Approver.
   </p>
-  <table
+
+  <!-- Search Bar & Record Summary -->
+  <div
     style="
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
-      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
     "
   >
-    <tr>
-      <th
+    <form
+      method="GET"
+      action="{{ request.path }}"
+      style="
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 260px;
+      "
+    >
+      {% if current_key %}
+      <input type="hidden" name="key" value="{{ current_key }}" />
+      {% endif %}
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search by Doc ID, envelope, name, passport, Fayda ID, ref no, or status..."
         style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
+          flex: 1;
+          padding: 9px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          box-sizing: border-box;
+        "
+      />
+      <button
+        type="submit"
+        style="
+          padding: 9px 16px;
+          border: none;
+          border-radius: 5px;
+          font-size: 13px;
+          font-weight: bold;
+          cursor: pointer;
           background: var(--primary);
           color: white;
         "
       >
-        Doc ID / Envelope
-      </th>
-      <th
+        Search
+      </button>
+      {% if search_query %}
+      <a
+        href="{{ url_for(request.endpoint, key=current_key or None) }}"
         style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
+          padding: 8px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #334155;
+          text-decoration: none;
+          background: #f8fafc;
         "
       >
-        Applicant Name
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Passport / Fayda
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Document &amp; Ref No.
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Police Clearance File
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Status
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Reviewer Action
-      </th>
-    </tr>
-    {% for app in apps %}
-    <tr>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        <strong>{{ app['doc_id'] }}</strong><br /><small style="color: #64748b"
-          >{{ app['envelope_id'][:12] }}...</small
-        >
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {{ app['full_name'] }}<br /><small
-          >{{ app['destination_country'] }}</small
-        >
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        PP: {{ app['passport_no'] }}<br />Fayda: {{ app['fayda_id'] }}
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {{ app['doc_type'] }}<br /><small>Ref: {{ app['doc_ref_no'] }}</small>
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% if app['has_file'] %}
-        <button
-          type="button"
-          onclick="openFileModal(this)"
-          data-envelope-id="{{ app['envelope_id'] }}"
-          data-applicant="{{ app['full_name'] }}"
+        Clear
+      </a>
+      {% endif %}
+    </form>
+
+    <div style="font-size: 13px; color: #475569; white-space: nowrap">
+      {% if total > 0 %} Showing
+      <strong>{{ start_item }}–{{ end_item }}</strong> of
+      <strong>{{ total }}</strong> records {% else %} <strong>0</strong> records
+      found {% endif %}
+    </div>
+  </div>
+
+  <div style="overflow-x: auto">
+    <table
+      style="
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 13px;
+      "
+    >
+      <tr>
+        <th
           style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
             background: var(--primary);
             color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
           "
         >
-          View File
-        </button>
-        {% else %}
-        <span style="color: #94a3b8; font-size: 12px">No file</span>
-        {% endif %}
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% if app['status'] == 'Approved' %}
-        <span
+          Doc ID / Envelope
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: var(--success-bg);
-            color: var(--success);
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Approved</span
         >
-        {% elif app['status'] == 'Reviewed & Verified' %}
-        <span
+          Applicant Name
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: #cce5ff;
-            color: #004085;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Reviewed</span
         >
-        {% elif app['status'] == 'Rejected' %}
-        <span
+          Passport / Fayda
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: var(--danger-bg);
-            color: var(--danger);
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Rejected</span
         >
-        {% else %}
-        <span
+          Document &amp; Ref No.
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: var(--warning-bg);
-            color: var(--warning);
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Pending Review</span
         >
-        {% endif %}
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% if app['status'] == 'Pending Review' %}
-        <form
-          method="POST"
-          action="/review/{{ app['envelope_id'] }}"
-          style="display: flex; gap: 5px"
+          Police Clearance File
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
         >
-          <input
-            type="text"
-            name="reviewer_name"
-            placeholder="Reviewer Name"
-            required
-            style="
-              width: 120px;
-              padding: 5px;
-              border: 1px solid #cbd5e1;
-              border-radius: 5px;
-              font-size: 14px;
-              box-sizing: border-box;
-            "
-          />
+          Status
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Reviewer Action
+        </th>
+      </tr>
+      {% for app in apps %}
+      <tr>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          <strong>{{ app['doc_id'] }}</strong><br /><small
+            style="color: #64748b"
+            >{{ app['envelope_id'][:12] }}...</small
+          >
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {{ app['full_name'] }}<br /><small
+            >{{ app['destination_country'] }}</small
+          >
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          PP: {{ app['passport_no'] }}<br />Fayda: {{ app['fayda_id'] }}
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {{ app['doc_type'] }}<br /><small>Ref: {{ app['doc_ref_no'] }}</small>
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {% if app['has_file'] %}
           <button
-            type="submit"
+            type="button"
+            onclick="openFileModal(this)"
+            data-envelope-id="{{ app['envelope_id'] }}"
+            data-applicant="{{ app['full_name'] }}"
             style="
-              display: inline-block;
-              padding: 5px 10px;
+              background: var(--primary);
+              color: white;
               border: none;
+              padding: 6px 12px;
               border-radius: 5px;
-              font-size: 14px;
+              font-size: 12px;
               font-weight: bold;
               cursor: pointer;
-              text-decoration: none;
-              text-align: center;
-              background: var(--secondary);
-              color: white;
             "
           >
-            Verify &amp; Forward
+            View File
           </button>
-        </form>
-        {% else %}
-        <small>By: {{ app['reviewer_name'] or '-' }}</small>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+          {% else %}
+          <span style="color: #94a3b8; font-size: 12px">No file</span>
+          {% endif %}
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {% if app['status'] == 'Approved' %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: var(--success-bg);
+              color: var(--success);
+            "
+            >Approved</span
+          >
+          {% elif app['status'] == 'Reviewed & Verified' %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: #cce5ff;
+              color: #004085;
+            "
+            >Reviewed</span
+          >
+          {% elif app['status'] == 'Rejected' %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: var(--danger-bg);
+              color: var(--danger);
+            "
+            >Rejected</span
+          >
+          {% else %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: var(--warning-bg);
+              color: var(--warning);
+            "
+            >Pending Review</span
+          >
+          {% endif %}
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {% if app['status'] == 'Pending Review' %}
+          <form
+            method="POST"
+            action="/review/{{ app['envelope_id'] }}"
+            style="display: flex; gap: 5px"
+          >
+            <input
+              type="text"
+              name="reviewer_name"
+              placeholder="Reviewer Name"
+              required
+              style="
+                width: 120px;
+                padding: 5px;
+                border: 1px solid #cbd5e1;
+                border-radius: 5px;
+                font-size: 14px;
+                box-sizing: border-box;
+              "
+            />
+            <button
+              type="submit"
+              style="
+                display: inline-block;
+                padding: 5px 10px;
+                border: none;
+                border-radius: 5px;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                text-decoration: none;
+                text-align: center;
+                background: var(--secondary);
+                color: white;
+              "
+            >
+              Verify &amp; Forward
+            </button>
+          </form>
+          {% else %}
+          <small>By: {{ app['reviewer_name'] or '-' }}</small>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td
+          colspan="7"
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+          "
+        >
+          {% if search_query %} No applications matched "<strong
+            >{{ search_query }}</strong
+          >". {% else %} No applications found. {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <!-- Pagination Controls -->
+  {% if total > 0 %}
+  <nav
+    aria-label="Applications pagination"
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    "
+  >
+    <div style="font-size: 13px; color: #475569">
+      Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong>
+    </div>
+
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px">
+      {% if has_prev %}
+      <a
+        href="{{ url_for(request.endpoint, page=page - 1, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >&laquo; Previous</a
+      >
+      {% else %}
+      <span
+        aria-disabled="true"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #94a3b8;
+          background: #f8fafc;
+          cursor: not-allowed;
+        "
+        >&laquo; Previous</span
+      >
+      {% endif %} {% for p in page_numbers %} {% if p is none %}
+      <span style="padding: 6px 6px; color: #64748b; font-size: 13px"
+        >&hellip;</span
+      >
+      {% elif p == page %}
+      <span
+        aria-current="page"
+        style="
+          padding: 6px 11px;
+          border: 1px solid var(--primary);
+          border-radius: 5px;
+          font-size: 13px;
+          font-weight: bold;
+          background: var(--primary);
+          color: white;
+        "
+        >{{ p }}</span
+      >
+      {% else %}
+      <a
+        href="{{ url_for(request.endpoint, page=p, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 11px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >{{ p }}</a
+      >
+      {% endif %} {% endfor %} {% if has_next %}
+      <a
+        href="{{ url_for(request.endpoint, page=page + 1, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >Next &raquo;</a
+      >
+      {% else %}
+      <span
+        aria-disabled="true"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #94a3b8;
+          background: #f8fafc;
+          cursor: not-allowed;
+        "
+        >Next &raquo;</span
+      >
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
 </div>
 
 <!-- Police Clearance File Preview Modal -->

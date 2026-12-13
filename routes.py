@@ -322,24 +322,49 @@ def submit():
         saved_files=saved_files,
         file_hash=file_hash,
     )
+
+
 @main_bp.route('/reviewer')
 def reviewer_desk():
-    
-    raw_apps = get_all_applications()
-    upload_folder = current_app.config['UPLOAD_FOLDER']
+    per_page = 100
+    page = request.args.get('page', 1, type=int)
+    if page < 1:
+        page = 1
+
+    search_query = request.args.get('q', '').strip()
+    current_key = request.args.get('key', '').strip()
+
+    raw_apps, total, page, total_pages = get_applications_paginated(
+        page=page,
+        per_page=per_page,
+        search=search_query,
+    )
+
     apps = []
     for row in raw_apps:
         app = dict(row)
-        if app.get('police_clearance_filename')!=None:
-            app['has_file'] = True
-        else:
-            app['has_file'] = False
-        # app['police_clearance_file'] = file_to_image_data_uri(
-        #     app.get('police_clearance_filename'), upload_folder, convert_pdf=True
-        # )
+        app['has_file'] = app.get('police_clearance_filename') is not None
         apps.append(app)
 
-    return render_template('reviewer.html', apps=apps)
+    offset = (page - 1) * per_page
+    start_item = offset + 1 if total > 0 else 0
+    end_item = offset + len(apps)
+
+    return render_template(
+        'reviewer.html',
+        apps=apps,
+        page=page,
+        per_page=per_page,
+        total=total,
+        total_pages=total_pages,
+        page_numbers=_build_page_numbers(page, total_pages),
+        has_prev=page > 1,
+        has_next=page < total_pages,
+        start_item=start_item,
+        end_item=end_item,
+        search_query=search_query,
+        current_key=current_key,
+    )
 
 
 @main_bp.route('/review/<envelope_id>', methods=['POST'])
