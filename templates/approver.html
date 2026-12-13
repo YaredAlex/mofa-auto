@@ -24,179 +24,285 @@ endblock %} {% block content %}
     Issue final digital endorsement, official stamp, e-signature, and QR
     authentication certificate.
   </p>
-  <table
+
+  <!-- Search Bar & Record Summary -->
+  <div
     style="
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
-      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
     "
   >
-    <tr>
-      <th
+    <form
+      method="GET"
+      action="{{ request.path }}"
+      style="
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 260px;
+      "
+    >
+      {% if current_key %}
+      <input type="hidden" name="key" value="{{ current_key }}" />
+      {% endif %}
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search by Doc ID, name, passport no, document type, reviewer, or status..."
         style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
+          flex: 1;
+          padding: 9px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          box-sizing: border-box;
+        "
+      />
+      <button
+        type="submit"
+        style="
+          padding: 9px 16px;
+          border: none;
+          border-radius: 5px;
+          font-size: 13px;
+          font-weight: bold;
+          cursor: pointer;
           background: var(--primary);
           color: white;
         "
       >
-        Doc ID
-      </th>
-      <th
+        Search
+      </button>
+      {% if search_query %}
+      <a
+        href="{{ url_for(request.endpoint, key=current_key or None) }}"
         style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
+          padding: 8px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #334155;
+          text-decoration: none;
+          background: #f8fafc;
         "
       >
-        Applicant
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Document Type
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Reviewed By
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Status
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Credentials
-      </th>
-      <th
-        style="
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          text-align: left;
-          background: var(--primary);
-          color: white;
-        "
-      >
-        Consular Action
-      </th>
-    </tr>
-    {% for app in apps %}
-    <tr>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        <strong>{{ app['doc_id'] }}</strong>
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {{ app['full_name'] }}<br /><small>PP: {{ app['passport_no'] }}</small>
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {{ app['doc_type'] }}<br /><small
-          >To: {{ app['destination_country'] }}</small
-        >
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {{ app['reviewer_name'] or 'Awaiting Review' }}<br /><small
-          >{{ app['reviewed_at'] or '' }}</small
-        >
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% if app['status'] == 'Approved' %}
-        <span
+        Clear
+      </a>
+      {% endif %}
+    </form>
+
+    <div style="font-size: 13px; color: #475569; white-space: nowrap">
+      {% if total > 0 %} Showing
+      <strong>{{ start_item }}–{{ end_item }}</strong> of
+      <strong>{{ total }}</strong> records {% else %} <strong>0</strong> records
+      found {% endif %}
+    </div>
+  </div>
+
+  <div style="overflow-x: auto">
+    <table
+      style="
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 13px;
+      "
+    >
+      <tr>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: var(--success-bg);
-            color: var(--success);
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Approved</span
         >
-        {% elif app['status'] == 'Reviewed & Verified' %}
-        <span
+          Doc ID
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: #cce5ff;
-            color: #004085;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >Ready for Approval</span
         >
-        {% else %}
-        <span
+          Applicant
+        </th>
+        <th
           style="
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background: var(--warning-bg);
-            color: var(--warning);
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
           "
-          >{{ app['status'] }}</span
         >
-        {% endif %}
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        <small>Pass: <strong>{{ app['password'] }}</strong></small>
-      </td>
-      <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
-        {% if app['status'] != 'Approved' %}
-        <form
-          method="POST"
-          action="/approve/{{ app['envelope_id'] }}"
-          style="display: flex; gap: 5px"
+          Document Type
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
         >
-          <input
-            type="text"
-            name="approver_name"
-            value="Girma Ayalneh Tarekegn"
-            required
+          Reviewed By
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Status
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Credentials
+        </th>
+        <th
+          style="
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+            background: var(--primary);
+            color: white;
+          "
+        >
+          Consular Action
+        </th>
+      </tr>
+      {% for app in apps %}
+      <tr>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          <strong>{{ app['doc_id'] }}</strong>
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {{ app['full_name'] }}<br /><small
+            >PP: {{ app['passport_no'] }}</small
+          >
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {{ app['doc_type'] }}<br /><small
+            >To: {{ app['destination_country'] }}</small
+          >
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {{ app['reviewer_name'] or 'Awaiting Review' }}<br /><small
+            >{{ app['reviewed_at'] or '' }}</small
+          >
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {% if app['status'] == 'Approved' %}
+          <span
             style="
-              width: 140px;
-              padding: 5px;
-              border: 1px solid #cbd5e1;
-              border-radius: 5px;
-              font-size: 14px;
-              box-sizing: border-box;
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: var(--success-bg);
+              color: var(--success);
             "
-          />
-          <button
-            type="submit"
+            >Approved</span
+          >
+          {% elif app['status'] == 'Reviewed & Verified' %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: #cce5ff;
+              color: #004085;
+            "
+            >Ready for Approval</span
+          >
+          {% else %}
+          <span
+            style="
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 12px;
+              font-weight: bold;
+              background: var(--warning-bg);
+              color: var(--warning);
+            "
+            >{{ app['status'] }}</span
+          >
+          {% endif %}
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          <small>Pass: <strong>{{ app['password'] }}</strong></small>
+        </td>
+        <td style="border: 1px solid #e2e8f0; padding: 10px; text-align: left">
+          {% if app['status'] != 'Approved' %}
+          <form
+            method="POST"
+            action="/approve/{{ app['envelope_id'] }}"
+            style="display: flex; gap: 5px"
+          >
+            <input
+              type="text"
+              name="approver_name"
+              value="Girma Ayalneh Tarekegn"
+              required
+              style="
+                width: 140px;
+                padding: 5px;
+                border: 1px solid #cbd5e1;
+                border-radius: 5px;
+                font-size: 14px;
+                box-sizing: border-box;
+              "
+            />
+            <button
+              type="submit"
+              style="
+                display: inline-block;
+                padding: 5px 10px;
+                border: none;
+                border-radius: 5px;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                text-decoration: none;
+                text-align: center;
+                background: #1e7e34;
+                color: white;
+              "
+            >
+              Approve &amp; Stamp
+            </button>
+          </form>
+          {% else %}
+          <a
+            href="/public/view-pdf/{{ app['envelope_id'] }}"
+            target="_blank"
+            class="btn-primary-hover"
             style="
               display: inline-block;
-              padding: 5px 10px;
+              padding: 6px 12px;
               border: none;
               border-radius: 5px;
               font-size: 14px;
@@ -204,38 +310,146 @@ endblock %} {% block content %}
               cursor: pointer;
               text-decoration: none;
               text-align: center;
-              background: #1e7e34;
+              background: var(--primary);
               color: white;
             "
+            >Open Full Certificate</a
           >
-            Approve &amp; Stamp
-          </button>
-        </form>
-        {% else %}
-        <a
-          href="/public/view-pdf/{{ app['envelope_id'] }}"
-          target="_blank"
-          class="btn-primary-hover"
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td
+          colspan="7"
           style="
-            display: inline-block;
-            padding: 6px 12px;
-            border: none;
-            border-radius: 5px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
             text-align: center;
-            background: var(--primary);
-            color: white;
+            color: #64748b;
           "
-          >Open Full Certificate</a
         >
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+          {% if search_query %} No applications matched "<strong
+            >{{ search_query }}</strong
+          >". {% else %} No applications found. {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <!-- Pagination Controls -->
+  {% if total > 0 %}
+  <nav
+    aria-label="Applications pagination"
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    "
+  >
+    <div style="font-size: 13px; color: #475569">
+      Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong>
+    </div>
+
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px">
+      {% if has_prev %}
+      <a
+        href="{{ url_for(request.endpoint, page=page - 1, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >&laquo; Previous</a
+      >
+      {% else %}
+      <span
+        aria-disabled="true"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #94a3b8;
+          background: #f8fafc;
+          cursor: not-allowed;
+        "
+        >&laquo; Previous</span
+      >
+      {% endif %} {% for p in page_numbers %} {% if p is none %}
+      <span style="padding: 6px 6px; color: #64748b; font-size: 13px"
+        >&hellip;</span
+      >
+      {% elif p == page %}
+      <span
+        aria-current="page"
+        style="
+          padding: 6px 11px;
+          border: 1px solid var(--primary);
+          border-radius: 5px;
+          font-size: 13px;
+          font-weight: bold;
+          background: var(--primary);
+          color: white;
+        "
+        >{{ p }}</span
+      >
+      {% else %}
+      <a
+        href="{{ url_for(request.endpoint, page=p, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 11px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >{{ p }}</a
+      >
+      {% endif %} {% endfor %} {% if has_next %}
+      <a
+        href="{{ url_for(request.endpoint, page=page + 1, q=search_query or None, key=current_key or None) }}"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #1e293b;
+          text-decoration: none;
+          background: white;
+        "
+        >Next &raquo;</a
+      >
+      {% else %}
+      <span
+        aria-disabled="true"
+        style="
+          padding: 6px 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          font-size: 13px;
+          color: #94a3b8;
+          background: #f8fafc;
+          cursor: not-allowed;
+        "
+        >Next &raquo;</span
+      >
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
 </div>
 <script>
   document.addEventListener("DOMContentLoaded", function () {

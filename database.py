@@ -180,6 +180,62 @@ def get_all_applications():
     conn.close()
     return apps
 
+import math
+
+
+def get_applications_paginated(page=1, per_page=50, search=""):
+    where_sql = ""
+    params = ()
+
+    if search:
+        # Escape SQLite LIKE wildcards so literal % or _ searches work as expected
+        escaped = (
+            search.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        pattern = f"%{escaped}%"
+        search_columns = (
+            "doc_id",
+            "full_name",
+            "passport_no",
+            "doc_type",
+            "destination_country",
+            "reviewer_name",
+            "status",
+            "envelope_id",
+            "doc_ref_no",
+        )
+        where_sql = "WHERE " + " OR ".join(
+            f"{col} LIKE ? ESCAPE '\\'" for col in search_columns
+        )
+        params = tuple(pattern for _ in search_columns)
+
+    conn = get_db()
+    try:
+        total = conn.execute(
+            f"SELECT COUNT(*) FROM applications {where_sql}",
+            params,
+        ).fetchone()[0]
+
+        total_pages = max(1, math.ceil(total / per_page))
+        page = max(1, min(page, total_pages))
+        offset = (page - 1) * per_page
+
+        apps = conn.execute(
+            f"""
+            SELECT * FROM applications
+            {where_sql}
+            ORDER BY rowid DESC
+            LIMIT ? OFFSET ?
+            """,
+            (*params, per_page, offset),
+        ).fetchall()
+
+        return apps, total, page, total_pages
+    finally:
+        conn.close()
+
 
 def get_application_by_envelope_id(envelope_id):
     conn = get_db()

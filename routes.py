@@ -5,6 +5,7 @@ from weasyprint import HTML
 from flask import Blueprint, current_app, request, render_template, redirect, url_for, jsonify, abort, send_from_directory, abort
 from database import (
     get_active_user_by_name,
+    get_applications_paginated,
     get_police_clearance,
     insert_application,
     get_all_applications,
@@ -349,11 +350,57 @@ def review_doc(envelope_id):
     return redirect(url_for('main.reviewer_desk'))
 
 
+def _build_page_numbers(current_page, total_pages, window=2):
+    pages = sorted({
+        1,
+        total_pages,
+        *range(max(1, current_page - window), min(total_pages, current_page + window) + 1),
+    })
+    items = []
+    prev = None
+    for p in pages:
+        if prev is not None and p - prev > 1:
+            items.append(None)  # Ellipsis gap
+        items.append(p)
+        prev = p
+    return items
+
+
 @main_bp.route('/approver')
 def approver_desk():
+    per_page = 100
+    page = request.args.get('page', 1, type=int)
+    if page < 1:
+        page = 1
 
-    apps = get_all_applications()
-    return render_template('approver.html', apps=apps)
+    search_query = request.args.get('q', '').strip()
+    current_key = request.args.get('key', '').strip()
+
+    apps, total, page, total_pages = get_applications_paginated(
+        page=page,
+        per_page=per_page,
+        search=search_query,
+    )
+
+    offset = (page - 1) * per_page
+    start_item = offset + 1 if total > 0 else 0
+    end_item = offset + len(apps)
+
+    return render_template(
+        'approver.html',
+        apps=apps,
+        page=page,
+        per_page=per_page,
+        total=total,
+        total_pages=total_pages,
+        page_numbers=_build_page_numbers(page, total_pages),
+        has_prev=page > 1,
+        has_next=page < total_pages,
+        start_item=start_item,
+        end_item=end_item,
+        search_query=search_query,
+        current_key=current_key,
+    )
 
 
 @main_bp.route('/approve/<envelope_id>', methods=['POST'])
@@ -363,7 +410,7 @@ def approve_doc(envelope_id):
     approver_ip = request.remote_addr or '127.0.0.1'
     approver_device = request.headers.get('User-Agent', 'Windows/Chrome')[:60]
     #update pdf generating route
-    # update_application_approval(envelope_id, approver_name, now_utc, approver_ip, approver_device)
+    update_application_approval(envelope_id, approver_name, now_utc, approver_ip, approver_device)
     return redirect(url_for('main.approver_desk'))
 
 
